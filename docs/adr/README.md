@@ -20,3 +20,4 @@ Every decision about jet, one [MADR](https://adr.github.io/madr/) file each. Add
 | [0014](0014-keep-go-task-as-the-runner.md) | Keep go-task as the runner | accepted | 2026-11-28 |
 | [0015](0015-nested-windows-for-shell-task-calls.md) | Nest windows for task calls from shell commands | accepted | 2026-11-28 |
 | [0016](0016-track-issues-as-markdown-in-the-repo.md) | Track issues as Markdown in the repo | accepted | 2026-11-28 |
+| [0017](0017-test-with-go-tests-and-testscript.md) | Test with Go tests and testscript, not BDD | accepted | 2026-11-28 |
