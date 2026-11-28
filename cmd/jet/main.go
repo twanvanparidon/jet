@@ -52,7 +52,6 @@ func pick(inv cli.Invocation, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "jet:", err)
 		return 1
 	}
-	_ = cfg // used by the stepped picker (issue 8)
 	listing, err := tasks.Load(taskbin.Name, "")
 	if err != nil {
 		var te *tasks.Error
@@ -63,7 +62,7 @@ func pick(inv cli.Invocation, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "jet:", err)
 		return 1
 	}
-	name, err := picker.Pick(picker.Items(listing, inv.All), os.Stdin, os.Stderr)
+	name, err := picker.Pick(picker.FromListing(listing, inv.All), cfg.Picker.StepsFrom, os.Stdin, os.Stderr)
 	if errors.Is(err, picker.ErrCancelled) {
 		return 0
 	}
