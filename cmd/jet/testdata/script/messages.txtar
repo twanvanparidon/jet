@@ -1,0 +1,31 @@
+# reference/output.md#messages: marker lines are styled in a terminal and
+# printed as written without one.
+[!exec:task] skip 'task is not installed'
+
+exec jet report
+stdout '^::notice::Cluster dev is already running$'
+stdout '^::done::Cluster is ready$'
+
+[!task-windows] stop 'windows need task 3.52 or newer'
+
+pty jet report
+stdout '• Cluster dev is already running'
+stdout '! No age key found, creating one'
+stdout '✗ Flux is not installed'
+stdout '│  Cluster is ready  │'
+stdout '✓ Report on the cluster'
+! stdout '::notice::'
+
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  report:
+    desc: Report on the cluster
+    cmds:
+      - echo ::notice::Cluster dev is already running
+      - echo ::warning title=Age::No age key found, creating one
+      - echo ::error::Flux is not installed
+      - echo ::done::Cluster is ready

@@ -10,7 +10,7 @@ tasks:
     cmds:
       - echo up-line
       - task inner
-      - 'echo "info: up is done"'
+      - echo ::notice::up is done
 
   a:
     cmds:
