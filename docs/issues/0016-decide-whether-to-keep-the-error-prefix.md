@@ -15,3 +15,6 @@ labels: [runner]
 - [ ] [reference/output.md](../reference/output.md) matches the decision.
 
 ## Comments
+
+### 2026-11-28, Claude
+Another input for the decision: prefixes ending in `:` force YAML quoting. `- echo "info: done"` is a map, not a command, so it has to be written `- 'echo "info: done"'`. A prefix without `: ` (for example `info ` or `::info::`) would avoid that for every message line. Found while recording streams for [issue 10](0010-parse-task-events-from-the-output-stream.md).

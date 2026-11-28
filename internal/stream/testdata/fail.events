@@ -1,0 +1,5 @@
+started     task="fail"
+command     task="fail" text="echo before; exit 3"
+output      task="fail" text="before"
+failed      task="fail" text="exit status 3" exit=3
+log         task="" text="\x1b[31mtask: Failed to run task \"fail\": exit status 3"

@@ -1,0 +1,23 @@
+[35mtask: "up" started
+[0m[35mtask: "b" started
+[0m[32mtask: [b] echo b1; sleep 0.1; printf "no-newline"
+[0m[35mtask: "a" started
+[0m[32mtask: [a] echo a1; sleep 0.2; echo a2
+[0m[[33mb[0m] b1
+[[34ma[0m] a1
+[[33mb[0m] no-newline
+[35mtask: "b" finished
+[0m[[34ma[0m] a2
+[35mtask: "a" finished
+[0m[32mtask: [up] echo up-line
+[0m[[35mup[0m] up-line
+[32mtask: [up] task inner
+[0m[[35mup[0m] [35mtask: "inner" started
+[[35mup[0m] [0m[32mtask: [inner] echo inner-line
+[[35mup[0m] [0m[[33minner[0m] inner-line
+[[35mup[0m] [35mtask: "inner" finished
+[[35mup[0m] [0m
+[32mtask: [up] echo "info: up is done"
+[0m[[35mup[0m] info: up is done
+[35mtask: "up" finished
+[0m

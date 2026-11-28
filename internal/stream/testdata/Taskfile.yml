@@ -1,0 +1,39 @@
+version: '3'
+
+silent: true
+
+tasks:
+  # Parallel deps, a nested shell call, output without a final newline and
+  # a message line.
+  up:
+    deps: [a, b]
+    cmds:
+      - echo up-line
+      - task inner
+      - 'echo "info: up is done"'
+
+  a:
+    cmds:
+      - echo a1; sleep 0.2; echo a2
+
+  b:
+    cmds:
+      - echo b1; sleep 0.1; printf "no-newline"
+
+  inner:
+    cmds:
+      - echo inner-line
+
+  fail:
+    cmds:
+      - echo before; exit 3
+
+  ask:
+    prompt: Go?
+    cmds:
+      - echo went
+
+  tty:
+    interactive: true
+    cmds:
+      - printf 'progress 1\rprogress 2\n'

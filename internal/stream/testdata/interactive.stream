@@ -1,0 +1,5 @@
+[35mtask: "tty" started
+[0m[32mtask: [tty] printf 'progress 1\rprogress 2\n'
+[0mprogress 1progress 2
+[35mtask: "tty" finished
+[0m
