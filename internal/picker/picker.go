@@ -74,13 +74,7 @@ func (m Menu) Items() []Item {
 // task name, or ErrCancelled. The menu steps by category when it has at
 // least stepsFrom categories; 0 never steps.
 func Pick(menu Menu, stepsFrom int, in io.Reader, out io.Writer) (string, error) {
-	model := New(menu, stepsFrom)
-	final, err := tea.NewProgram(model, tea.WithInput(in), tea.WithOutput(out)).Run()
-	// Bubble Tea leaves its last frame on screen when it exits inline: it
-	// moves below the frame and only erases what follows. Erase the menu.
-	if h := *model.drawn; h > 0 {
-		fmt.Fprintf(out, "\x1b[%dA\r\x1b[J", h)
-	}
+	final, err := tea.NewProgram(New(menu, stepsFrom), tea.WithInput(in), tea.WithOutput(out)).Run()
 	if err != nil {
 		return "", err
 	}
@@ -123,8 +117,7 @@ type Model struct {
 	chosen    string
 	cancelled bool
 
-	width int  // terminal width; rows are cut to it so each takes one line
-	drawn *int // lines in the last menu frame, shared with Pick to erase it
+	width int // terminal width; rows are cut to it so each takes one line
 }
 
 type match struct {
@@ -144,7 +137,6 @@ func New(menu Menu, stepsFrom int) Model {
 		menu:    menu,
 		stepped: stepsFrom > 0 && len(menu.Groups) >= stepsFrom,
 		group:   -1,
-		drawn:   new(int),
 	}
 	m.refresh()
 	return m
@@ -341,7 +333,6 @@ func (m Model) View() tea.View {
 		}
 		content = strings.Join(lines, "\n") + "\n"
 	}
-	*m.drawn = strings.Count(content, "\n")
 	return tea.NewView(content)
 }
 

@@ -25,17 +25,18 @@ import (
 // writes the screen output (ANSI codes stripped) to the script's stdout,
 // followed by "[exit N]".
 //
-//	pty [-screen] [-rows N] [-cols N] [-keys file] [-env NAME]... program [args...]
+//	pty [-screen] [-rows N] [-cols N] [-delay MS] [-keys file] [-env NAME]... program [args...]
 //
 // With -screen, the output is replayed through a VT emulator and the final
 // screen is printed instead, so a script can check what stays visible.
 //
 // The keys file holds one Go-quoted string per line ("lint\r", "\x1b"),
-// typed in order with a short pause before each. A line `resize ROWS COLS`
+// typed in order with a pause before each: 400ms, or -delay milliseconds. A line `resize ROWS COLS`
 // resizes the terminal instead. testscript's own ttyin leaves stdout a pipe,
 // which is why this command exists (issue 2).
 func ptyCommand(ts *testscript.TestScript, neg bool, args []string) {
 	rows, cols := 24, 80
+	delay := 400 * time.Millisecond
 	var keysFile string
 	screenMode := false
 	if len(args) > 0 && args[0] == "-screen" {
@@ -55,6 +56,8 @@ func ptyCommand(ts *testscript.TestScript, neg bool, args []string) {
 			rows = atoi(ts, args[1])
 		case "-cols":
 			cols = atoi(ts, args[1])
+		case "-delay":
+			delay = time.Duration(atoi(ts, args[1])) * time.Millisecond
 		case "-keys":
 			keysFile = args[1]
 		case "-env":
@@ -112,7 +115,7 @@ func ptyCommand(ts *testscript.TestScript, neg bool, args []string) {
 				_, err = master.Write([]byte(keys))
 				ts.Check(err)
 			}
-			time.Sleep(400 * time.Millisecond)
+			time.Sleep(delay)
 		}
 	}
 

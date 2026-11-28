@@ -52,7 +52,7 @@ The [reference docs](docs/reference/) are the spec ([ADR 0017](docs/adr/0017-tes
 - A script names the rule it checks in its first comment: `# reference/cli.md: --version prints jet's version.`
 - Parsers get table tests; long outputs are golden files checked with `internal/golden`.
 - Scripts that need `task` start with `[!exec:task] skip`.
-- Scripts that need a terminal use the `pty` command ([pty_test.go](cmd/jet/pty_test.go)): `pty -keys file jet` runs jet with stdin, stdout and stderr on a pseudo-terminal, types the keys, and prints everything it drew and `[exit N]`; with `-screen` it prints only the final screen.
+- Scripts that need a terminal use the `pty` command ([pty_test.go](cmd/jet/pty_test.go)): `pty -keys file jet` runs jet with stdin, stdout and stderr on a pseudo-terminal, types the keys, and prints everything it drew and `[exit N]`; with `-screen` it prints only the final screen, and `-delay MS` sets the pause between key lines (default 400).
 
 ## Status
 

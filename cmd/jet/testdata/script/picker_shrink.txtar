@@ -1,0 +1,62 @@
+# Issue 22: when the menu gets shorter (stepping into a category, going back,
+# filtering) the old frame leaves nothing behind. The first step here is far
+# taller than the category, as in a real project.
+[!exec:task] skip 'task is not installed'
+env HOME=$WORK/home
+mkdir home/.jet
+cp steps.yaml home/.jet/config.yaml
+
+# Search, step into flux, go back, filter, then pick, typing fast like a
+# person: only the task's line may stay on screen.
+pty -screen -delay 60 -keys shrink.keys jet
+! stdout '›|/[0-9]|esc to go back|Pick a task|Task [a-f]\.'
+stdout '^✓ Stop'
+
+-- shrink.keys --
+"f"
+"l"
+"u"
+"x"
+"\r"
+"\x1b"
+"s"
+"t"
+"o"
+"p"
+"\r"
+-- steps.yaml --
+picker:
+  steps_from: 2
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  a:
+    desc: Task a.
+    cmds: [echo a]
+  b:
+    desc: Task b.
+    cmds: [echo b]
+  c:
+    desc: Task c.
+    cmds: [echo c]
+  d:
+    desc: Task d.
+    cmds: [echo d]
+  e:
+    desc: Task e.
+    cmds: [echo e]
+  f:
+    desc: Task f.
+    cmds: [echo f]
+  flux:up:
+    desc: Bring Flux up.
+    cmds: [echo up]
+  flux:stop:
+    desc: Stop Flux.
+    cmds: [echo stop]
+  k3d:stop:
+    desc: Stop the cluster.
+    cmds: [echo stop]

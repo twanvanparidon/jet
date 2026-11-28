@@ -40,6 +40,10 @@ pty -screen -keys step.keys jet
 pty -screen -keys esc.keys jet
 ! stdout 'lint|›'
 
+# The menu only erases itself: lines printed before jet stay.
+pty -screen -keys lint.keys sh -c 'echo line before jet; exec jet'
+stdout 'line before jet'
+
 -- lint.keys --
 "lint"
 "\r"
