@@ -1,0 +1,98 @@
+{
+  "tasks": [
+    {
+      "name": "helper",
+      "task": "helper",
+      "desc": "",
+      "summary": "",
+      "aliases": [],
+      "location": {
+        "line": 25,
+        "column": 3,
+        "taskfile": "$FIXTURE/Taskfile.yml"
+      }
+    },
+    {
+      "name": "lint",
+      "task": "lint",
+      "desc": "Run every lint step.",
+      "summary": "",
+      "aliases": [],
+      "location": {
+        "line": 12,
+        "column": 3,
+        "taskfile": "$FIXTURE/Taskfile.yml"
+      }
+    }
+  ],
+  "namespaces": {
+    "cluster": {
+      "tasks": [
+        {
+          "name": "cluster:init",
+          "task": "cluster:init",
+          "desc": "Create the cluster.",
+          "summary": "Create the cluster and bring Flux up.\nRuns k3d:up first.\n",
+          "aliases": [],
+          "location": {
+            "line": 17,
+            "column": 3,
+            "taskfile": "$FIXTURE/Taskfile.yml"
+          }
+        }
+      ]
+    },
+    "k3d": {
+      "tasks": [
+        {
+          "name": "k3d:create",
+          "task": "k3d:create",
+          "desc": "",
+          "summary": "Create a new cluster.",
+          "aliases": [],
+          "location": {
+            "line": 10,
+            "column": 3,
+            "taskfile": "$FIXTURE/.taskfiles/k3d.yml"
+          }
+        },
+        {
+          "name": "k3d:up",
+          "task": "k3d:up",
+          "desc": "Create or start the cluster.",
+          "summary": "",
+          "aliases": [
+            "k3d:start-all"
+          ],
+          "location": {
+            "line": 4,
+            "column": 3,
+            "taskfile": "$FIXTURE/.taskfiles/k3d.yml"
+          }
+        }
+      ]
+    },
+    "k8s": {
+      "tasks": null,
+      "namespaces": {
+        "lint": {
+          "tasks": [
+            {
+              "name": "k8s:lint:render",
+              "task": "k8s:lint:render",
+              "desc": "Render every kustomization.",
+              "summary": "",
+              "aliases": [],
+              "location": {
+                "line": 4,
+                "column": 3,
+                "taskfile": "$FIXTURE/.taskfiles/lint.yml"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "location": "$FIXTURE/Taskfile.yml"
+}

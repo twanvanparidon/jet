@@ -1,0 +1,27 @@
+version: '3'
+
+includes:
+  k3d:
+    taskfile: ./.taskfiles/k3d.yml
+    dir: .
+  k8s:lint:
+    taskfile: ./.taskfiles/lint.yml
+    dir: .
+
+tasks:
+  lint:
+    desc: Run every lint step.
+    cmds:
+      - echo lint
+
+  cluster:init:
+    desc: Create the cluster.
+    summary: |
+      Create the cluster and bring Flux up.
+      Runs k3d:up first.
+    cmds:
+      - echo init
+
+  helper:
+    cmds:
+      - echo helper

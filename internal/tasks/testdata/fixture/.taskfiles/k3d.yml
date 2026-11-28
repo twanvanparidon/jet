@@ -1,0 +1,21 @@
+version: '3'
+
+tasks:
+  up:
+    desc: Create or start the cluster.
+    aliases: [start-all]
+    cmds:
+      - echo up
+
+  create:
+    summary: Create a new cluster.
+    # Must not run while listing: the listing passes --no-status.
+    status:
+      - touch status-ran
+    cmds:
+      - echo create
+
+  secret:
+    internal: true
+    cmds:
+      - echo secret
