@@ -18,6 +18,17 @@ tasks:
     cmds:
       - go build -ldflags "-X main.version={{.VERSION}}" -o jet ./cmd/jet
 
+  dev:
+    desc: Build jet and install it as the jet you run, in ~/.local/bin.
+    deps: [build]
+    vars:
+      # Same place and override as install.sh.
+      DIR: '{{.JET_INSTALL_DIR | default (printf "%s/.local/bin" .HOME)}}'
+    cmds:
+      - mkdir -p "{{.DIR}}"
+      - install -m 0755 jet "{{.DIR}}/jet"
+      - echo "::notice::Installed $("{{.DIR}}/jet" --version) to {{.DIR}}/jet"
+
   test:
     desc: Run unit tests and end-to-end scripts.
     cmds:

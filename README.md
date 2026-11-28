@@ -38,6 +38,7 @@ Installs into `~/.local/bin`; needs [go-task](https://taskfile.dev/installation)
 
 ```sh
 task build                       # build ./jet, versioned from git describe
+task dev                         # build and install it as the jet you run (~/.local/bin)
 task test                        # unit tests and end-to-end scripts
 task test:versions               # the tests against every supported task version
 task release:check               # validate the release config and build a snapshot
