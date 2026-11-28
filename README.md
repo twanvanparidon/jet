@@ -26,6 +26,20 @@ jet wraps the `task` binary. Plain `task` keeps working on the same Taskfiles wi
 - [`docs/reference/`](docs/reference/): exact commands, config keys, variables and output rules.
 - [`docs/issues/`](docs/issues/): issues, one Markdown file each.
 
+## Development
+
+```sh
+go test ./...                    # unit tests and end-to-end scripts
+UPDATE_GOLDEN=1 go test ./...    # rewrite golden files after an intended change
+```
+
+The [reference docs](docs/reference/) are the spec ([ADR 0017](docs/adr/0017-test-with-go-tests-and-testscript.md)):
+
+- Every rule in `docs/reference/` has a test. A feature adds scripts in `cmd/jet/testdata/script/` for the rules it implements; a changed rule changes its script in the same commit.
+- A script names the rule it checks in its first comment: `# reference/cli.md: --version prints jet's version.`
+- Parsers get table tests; long outputs are golden files checked with `internal/golden`.
+- Scripts that need `task` start with `[!exec:task] skip`.
+
 ## Status
 
 Design stage; nothing is implemented yet.

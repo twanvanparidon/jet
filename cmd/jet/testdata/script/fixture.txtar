@@ -1,0 +1,19 @@
+# The harness: task is installed and sees the fixture Taskfile in $WORK.
+# Feature scripts build on this layout: a Taskfile.yml in the archive.
+[!exec:task] skip 'task is not installed'
+
+exec task --list
+stdout 'build:\s+Build the project'
+
+# Until passthrough lands (issue 4), jet reports that running tasks is missing.
+! exec jet build
+stderr 'not implemented yet'
+
+-- Taskfile.yml --
+version: '3'
+
+tasks:
+  build:
+    desc: Build the project
+    cmds:
+      - echo built

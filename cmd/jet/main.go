@@ -3,6 +3,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"runtime/debug"
 
@@ -13,13 +14,19 @@ import (
 var version = "dev"
 
 func main() {
-	inv := cli.Parse(os.Args[1:])
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+// run executes one jet invocation and returns its exit code.
+func run(args []string, stdout, stderr io.Writer) int {
+	inv := cli.Parse(args)
 	switch inv.Mode {
 	case cli.ModeVersion:
-		fmt.Println("jet", currentVersion())
+		fmt.Fprintln(stdout, "jet", currentVersion())
+		return 0
 	default:
-		fmt.Fprintln(os.Stderr, "jet: not implemented yet")
-		os.Exit(1)
+		fmt.Fprintln(stderr, "jet: not implemented yet")
+		return 1
 	}
 }
 

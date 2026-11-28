@@ -1,0 +1,8 @@
+# reference/cli.md: --version prints jet's version.
+exec jet --version
+stdout '^jet \S+$'
+! stderr .
+
+# --version wins over a task name.
+exec jet build --version
+stdout '^jet '
