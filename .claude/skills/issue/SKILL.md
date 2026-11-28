@@ -47,8 +47,8 @@ with filler. Keep each one short.
 End every issue with an empty `## Comments` section.
 
 Link every code file, ADR, component doc or issue the issue is about with a
-relative Markdown link, as in the README's Links section. GitNexus builds its
-context graph from those links; a name in backticks alone is not connected.
+relative Markdown link, as in the README's Links section, so a reader can
+follow the issue to its context; a name in backticks alone leads nowhere.
 Only link files that exist; check the path first.
 
 ## Writing

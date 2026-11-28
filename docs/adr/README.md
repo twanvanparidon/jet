@@ -22,3 +22,4 @@ Every decision about jet, one [MADR](https://adr.github.io/madr/) file each. Add
 | [0016](0016-track-issues-as-markdown-in-the-repo.md) | Track issues as Markdown in the repo | accepted | 2026-11-28 |
 | [0017](0017-test-with-go-tests-and-testscript.md) | Test with Go tests and testscript, not BDD | accepted | 2026-11-28 |
 | [0018](0018-github-style-message-markers.md) | Mark messages GitHub style | accepted | 2026-11-28 |
+| [0019](0019-drop-gitnexus.md) | Drop GitNexus | accepted | 2026-11-28 |

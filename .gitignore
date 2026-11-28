@@ -44,5 +44,3 @@ coverage.*
 go.work
 go.work.sum
 
-# GitNexus index
-.gitnexus/

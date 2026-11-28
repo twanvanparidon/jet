@@ -61,8 +61,3 @@ tasks:
           exit 1
         fi
       - go vet ./...
-
-  index:
-    desc: Rebuild the GitNexus index for this repo, with embeddings.
-    cmds:
-      - npx -y gitnexus@1.6.12 analyze --index-only --embeddings
