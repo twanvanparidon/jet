@@ -45,3 +45,20 @@ tasks:
       - |
         echo first
         echo second
+
+  # Up to date (status succeeds), with a dynamic variable and a skipped
+  # command: --verbose reports all three; plain task shows none of them.
+  current:
+    vars:
+      WHO:
+        sh: echo jet
+    status:
+      - "true"
+    cmds:
+      - echo never runs {{.WHO}}
+
+  skipping:
+    cmds:
+      - cmd: echo skipped
+        if: "false"
+      - echo ran

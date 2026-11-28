@@ -1,0 +1,4 @@
+started     task="skipping"
+command     task="skipping" text="echo ran"
+output      task="skipping" text="ran"
+finished    task="skipping"

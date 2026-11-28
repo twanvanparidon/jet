@@ -1,0 +1,5 @@
+[35mtask: dynamic variable: "echo jet" result: "jet"
+[0m[35mtask: "current" started
+[0m[33mtask: status command true exited zero
+[0m[35mtask: Task "current" is up to date
+[0m

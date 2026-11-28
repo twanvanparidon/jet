@@ -4,6 +4,7 @@
 //	task: "up" started                    Started
 //	task: "up" finished                   Finished
 //	task: "up" failed: exit status 3      Failed
+//	task: Task "up" is up to date         UpToDate (its status checks passed)
 //	task: [up] echo hi                    Command (the command being run)
 //	task: Failed to run task "up": ...    Log (any other task: line)
 //	[up] hi                               Output of task up
@@ -11,6 +12,9 @@
 //	[up] task: "inner" started            run is prefixed too (the user's own
 //	                                      TASK_OUTPUT); jet no longer sets it
 //	Deploy now? [y/N]:                    Passthrough (prompts, interactive tasks)
+//
+// Lines go-task prints only because of --verbose, such as status command
+// results and dynamic variables, are dropped: plain task never shows them.
 //
 // Lines may carry color codes; they are matched without them and kept in
 // Text. Passthrough is emitted as soon as a partial line cannot become one
@@ -35,10 +39,11 @@ const (
 	Output
 	Log
 	Passthrough
+	UpToDate
 )
 
 func (k Kind) String() string {
-	return [...]string{"started", "finished", "failed", "command", "output", "log", "passthrough"}[k]
+	return [...]string{"started", "finished", "failed", "command", "output", "log", "passthrough", "uptodate"}[k]
 }
 
 // Event is one parsed piece of the stream.
@@ -149,6 +154,24 @@ var (
 	failedRe   = regexp.MustCompile(`^task: "([^"]+)" failed: (.*)$`)
 	commandRe  = regexp.MustCompile(`^task: \[([^\]]+)\] (.*)$`)
 	exitRe     = regexp.MustCompile(`^exit status (\d+)$`)
+	upToDateRe = regexp.MustCompile(`^task: Task "([^"]+)" is up to date$`)
+
+	// verboseOnlyRe matches every other line go-task prints only with
+	// --verbose (from its Logger.VerboseErrf and VerboseOutf calls, 3.53).
+	verboseOnlyRe = regexp.MustCompile(`^task: (` + strings.Join([]string{
+		`dynamic variable: `,
+		`status command .* exited (zero|non-zero)`,
+		`(\[[^\]]+\] )?if condition not met - skipped`,
+		`(\[[^\]]+\] |"[^"]+" ).*not for current platform - ignored`,
+		`skipping execution of task: `,
+		`(\[[^\]]+\] )?(task|command) error ignored: `,
+		`error cleaning status on error: `,
+		`ignored error in deferred cmd: `,
+		`received watch event: `,
+		`watching new dir: `,
+		`event skipped for being an ignored dir: `,
+		`skipped for file not in sources: `,
+	}, "|") + `)`)
 )
 
 func strip(b []byte) string { return ansiRe.ReplaceAllString(string(b), "") }
@@ -222,6 +245,12 @@ func parseLine(line []byte) (Event, bool) {
 			ev.ExitStatus, _ = strconv.Atoi(e[1])
 		}
 		return ev, true
+	}
+	if m := upToDateRe.FindStringSubmatch(rest); m != nil {
+		return Event{Kind: UpToDate, Task: m[1], Parents: chain}, true
+	}
+	if verboseOnlyRe.MatchString(rest) {
+		return Event{}, false
 	}
 	if m := commandRe.FindStringSubmatch(rest); m != nil {
 		return Event{Kind: Command, Task: m[1], Parents: chain, Text: m[2]}, true

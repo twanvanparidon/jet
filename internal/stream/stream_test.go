@@ -27,6 +27,8 @@ var recordings = []struct {
 	{"prompt", "ask", "y\r"},
 	{"interactive", "tty", ""},
 	{"multiline", "multi", ""},
+	{"uptodate", "current", ""},
+	{"skipping", "skipping", ""},
 }
 
 // TestRecord rewrites testdata/*.stream from the real task binary. It only
@@ -249,6 +251,34 @@ func TestUncoloredEchoContinuationPassesThrough(t *testing.T) {
 	var p Parser
 	got := p.Feed([]byte("task: [up] echo one\r\necho two\r\n"))
 	if len(got) != 2 || got[1].Kind != Passthrough {
+		t.Errorf("got %s", fmtAll(got))
+	}
+}
+
+// Issue 21: verbose-only lines are dropped; up to date is an event.
+func TestVerboseOnlyLines(t *testing.T) {
+	dropped := []string{
+		`task: dynamic variable: "echo jet" result: "jet"`,
+		`task: status command test -f "/x/keys.txt" exited zero`,
+		`task: status command false exited non-zero: exit status 1`,
+		`task: [x] if condition not met - skipped`,
+		`task: if condition not met - skipped: "x"`,
+		`task: [x] echo hi not for current platform - ignored`,
+		`task: "x" not for current platform - ignored`,
+		`task: skipping execution of task: x`,
+		`task: [x] command error ignored: exit status 1`,
+		`task: task error ignored: boom`,
+		`task: received watch event: WRITE "a.yaml"`,
+	}
+	for _, line := range dropped {
+		var p Parser
+		if got := p.Feed([]byte(line + "\r\n")); len(got) != 0 {
+			t.Errorf("%q: got %s, want it dropped", line, fmtAll(got))
+		}
+	}
+	var p Parser
+	got := p.Feed([]byte("task: Task \"sops:init\" is up to date\r\ntask: Failed to run task \"x\": exit status 1\r\n"))
+	if len(got) != 2 || got[0].Kind != UpToDate || got[0].Task != "sops:init" || got[1].Kind != Log {
 		t.Errorf("got %s", fmtAll(got))
 	}
 }

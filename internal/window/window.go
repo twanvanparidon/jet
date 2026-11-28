@@ -53,6 +53,7 @@ type win struct {
 	end      time.Time
 	state    state
 	exit     int
+	upToDate bool     // finished without running: its status checks passed
 	tail     []string // last Lines output lines, colors stripped
 	all      []string // every output line, colors kept
 }
@@ -239,10 +240,11 @@ func (r *Renderer) apply(ev stream.Event) {
 		if len(w.tail) > r.opts.Lines {
 			w.tail = w.tail[len(w.tail)-r.opts.Lines:]
 		}
-	case stream.Finished, stream.Failed:
+	case stream.Finished, stream.Failed, stream.UpToDate:
 		w := r.window(ev.Parents, ev.Task)
 		w.end = r.opts.Now()
 		w.state = succeeded
+		w.upToDate = ev.Kind == stream.UpToDate
 		if ev.Kind == stream.Failed {
 			w.state = failed
 			w.exit = ev.ExitStatus
@@ -360,6 +362,9 @@ func (r *Renderer) summary(w *win) string {
 	case cancelled:
 		return cancelStyle.Render(fmt.Sprintf("⊘ %s cancelled after %ds", w.title, s))
 	default:
+		if w.upToDate {
+			return okStyle.Render(fmt.Sprintf("✓ %s (up to date)", w.title))
+		}
 		return okStyle.Render(fmt.Sprintf("✓ %s (%ds)", w.title, s))
 	}
 }

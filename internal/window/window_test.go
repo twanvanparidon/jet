@@ -264,3 +264,20 @@ func TestRedrawInPlace(t *testing.T) {
 		t.Errorf("redraw does not overwrite in place: %q", got)
 	}
 }
+
+// Issue 21: an up-to-date task closes its window at once, in order.
+func TestUpToDateClosesInOrder(t *testing.T) {
+	var s screen
+	r := New(&s, Options{Titles: map[string]string{"sops:init": "Create the age key"}})
+	r.Write([]byte("task: \"sops:init\" started\r\n" +
+		"task: status command test -f keys.txt exited zero\r\n" +
+		"task: Task \"sops:init\" is up to date\r\n" +
+		"task: \"sops:secret\" started\r\n" +
+		"task: \"sops:secret\" finished\r\n"))
+	r.Finish(0)
+	got := s.String()
+	want := "✓ Create the age key (up to date)\n✓ sops:secret (0s)\n"
+	if got != want {
+		t.Errorf("screen:\n%s\nwant:\n%s", got, want)
+	}
+}

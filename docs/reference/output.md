@@ -28,6 +28,7 @@ cmds:
 | --- | --- |
 | Running | `⠋ <title> (12s)` and the last `JET_WINDOW_LINES` lines, dimmed |
 | Success | `✓ <title> (12s)` |
+| Up to date | `✓ <title> (up to date)`: the task's `status:` checks passed, so it did not run |
 | Failure | full output in a red box, then `✗ <title> failed with exit code <n> (12s)` |
 | Cancelled | `⊘ <title> cancelled after 12s` |
 
@@ -38,7 +39,7 @@ There is one window per task. The title is the task's `desc`, else the first lin
 - A multi-line command echoed by `--verbose` shows only as its first line; with `NO_COLOR` its other lines print as they are.
 - Output that finishes within one redraw never shows: a fast task goes straight to `✓`.
 - `deps` show as their own top-level windows, before the task that needs them: the stream does not say which task asked for a dep.
-- go-task's own errors (`task: Failed to run task ...`) print below the windows as they are.
+- go-task's own errors (`task: Failed to run task ...`) print below the windows as they are; lines it prints only because jet passes `--verbose`, like status command results, are left out.
 
 ## Plain mode
 
