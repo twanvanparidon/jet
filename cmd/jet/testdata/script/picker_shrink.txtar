@@ -10,7 +10,8 @@ cp steps.yaml home/.jet/config.yaml
 # person: only the task's line may stay on screen.
 pty -screen -delay 60 -keys shrink.keys jet
 ! stdout '›|/[0-9]|esc to go back|Pick a task|Task [a-f]\.'
-stdout '^✓ Stop'
+# With task older than 3.48 jet runs in plain mode: plain output, no window.
+stdout '^✓ Stop|^stop$'
 
 -- shrink.keys --
 "f"
