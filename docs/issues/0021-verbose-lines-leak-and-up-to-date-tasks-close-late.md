@@ -2,7 +2,7 @@
 id: 21
 title: Verbose lines leak and up-to-date tasks close late
 kind: bug
-status: active
+status: done
 created: 2026-11-28
 labels: [runner]
 ---
@@ -30,3 +30,6 @@ Only what plain `task` would show, plus the windows; an up-to-date task closes i
 Cause: jet runs task with `--verbose` for its events, which also prints status checks, dynamic variables and more; and an up-to-date task never prints `finished`, so its window stayed open until the run ended.
 
 Fix in the [parser](../../internal/stream/stream.go): `task: Task "x" is up to date` is a new `UpToDate` event, which the [renderer](../../internal/window/window.go) closes at once as `✓ title (up to date)`; every other line go-task prints only with `--verbose` (taken from its `VerboseErrf` and `VerboseOutf` calls) is dropped. New recordings `uptodate` and `skipping` cover it; the wording is the same in task 3.48 and 3.50. Checked in the k8s template with `jet sops:secret`.
+
+### 2026-11-28, Claude
+Done in 36faf92, merged into `main`.

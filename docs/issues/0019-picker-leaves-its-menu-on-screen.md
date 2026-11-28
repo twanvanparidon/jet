@@ -2,7 +2,7 @@
 id: 19
 title: Picker leaves its menu on screen
 kind: bug
-status: active
+status: done
 created: 2026-11-28
 labels: [picker]
 ---
@@ -29,3 +29,6 @@ Test: the `pty` script command got a `-screen` flag ([pty_test.go](../../cmd/jet
 
 ### 2026-11-28, Claude
 Superseded by the fix for [issue 22](0022-picker-frames-pile-up-when-the-menu-shrinks.md): Bubble Tea v2.2.0 erases its frame on exit itself, so jet's own erase is removed; keeping it would also erase lines printed before jet.
+
+### 2026-11-28, Claude
+Done in 70b2204, merged into `main`.

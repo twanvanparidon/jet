@@ -2,7 +2,7 @@
 id: 22
 title: Picker frames pile up when the menu shrinks
 kind: bug
-status: active
+status: done
 created: 2026-11-28
 labels: [picker]
 ---
@@ -39,3 +39,6 @@ Fix: upgrade to Bubble Tea v2.2.0, which brings `x/ansi` 0.12.0 and a newer `ult
 Tests:
 - [picker_shrink.txtar](../../cmd/jet/testdata/script/picker_shrink.txtar) types fast (the `pty` command got `-delay`), steps in and out, filters and picks, then checks the final screen. It fails with the old dependencies and passes with the new ones.
 - A check in [picker_terminal.txtar](../../cmd/jet/testdata/script/picker_terminal.txtar) keeps a line printed before jet on screen; it fails with the old erase put back.
+
+### 2026-11-28, Claude
+Done in e43b2f6 and 4f8d9f6, merged into `main`.
