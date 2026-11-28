@@ -16,6 +16,6 @@ started     task="inner" parents=["up"]
 command     task="inner" parents=["up"] text="echo inner-line"
 output      task="inner" parents=["up"] text="inner-line"
 finished    task="inner" parents=["up"]
-command     task="up" text="echo \"info: up is done\""
-output      task="up" text="info: up is done"
+command     task="up" text="echo ::notice::up is done"
+output      task="up" text="::notice::up is done"
 finished    task="up"

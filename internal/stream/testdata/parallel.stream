@@ -17,7 +17,7 @@
 [[35mup[0m] [0m[[33minner[0m] inner-line
 [[35mup[0m] [35mtask: "inner" finished
 [[35mup[0m] [0m
-[32mtask: [up] echo "info: up is done"
-[0m[[35mup[0m] info: up is done
+[32mtask: [up] echo ::notice::up is done
+[0m[[35mup[0m] ::notice::up is done
 [35mtask: "up" finished
 [0m

@@ -178,3 +178,45 @@ func TestFailureFromSummaryLine(t *testing.T) {
 		t.Errorf("screen:\n%s", got)
 	}
 }
+
+// reference/output.md#messages: markers are styled, lifted out of the
+// window and stay after it collapses.
+func TestMessages(t *testing.T) {
+	var s screen
+	r := New(&s, Options{Width: func() int { return 50 }})
+	r.Write([]byte("task: \"up\" started\r\n" +
+		"[up] ::notice::Cluster dev is already running\r\n" +
+		"[up] ::warning title=Key::No age key, creating one\r\n" +
+		"[up] ::error::Flux is not installed\r\n" +
+		"[up] ::done::Cluster is ready\r\n" +
+		"[up] plain line\r\n" +
+		"[up] not ::notice:: at the start\r\n" +
+		"task: \"up\" finished\r\n"))
+	r.Finish(0)
+	got := s.String()
+	for _, want := range []string{
+		"• Cluster dev is already running",
+		"! No age key, creating one",
+		"✗ Flux is not installed",
+		"│  Cluster is ready  │",
+		"✓ up (0s)",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("screen lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "::") && !strings.Contains(got, "not ::notice::") {
+		t.Errorf("a marker was left raw:\n%s", got)
+	}
+}
+
+func TestMessageNotInFailureBox(t *testing.T) {
+	var s screen
+	r := New(&s, Options{Width: func() int { return 50 }})
+	r.Write([]byte("task: \"x\" started\r\n[x] ::notice::checking\r\n[x] boom\r\ntask: \"x\" failed: exit status 1\r\n"))
+	r.Finish(201)
+	got := s.String()
+	if strings.Count(got, "checking") != 1 || !strings.Contains(got, "│ boom") {
+		t.Errorf("screen:\n%s", got)
+	}
+}

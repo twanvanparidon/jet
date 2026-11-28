@@ -210,6 +210,11 @@ func (r *Renderer) apply(ev stream.Event) {
 		r.window(ev.Parents, ev.Task)
 	case stream.Output:
 		w := r.window(ev.Parents, ev.Task)
+		if msg, ok := message(stripANSI(ev.Text)); ok {
+			r.clear()
+			io.WriteString(r.out, msg)
+			return
+		}
 		w.all = append(w.all, ev.Text)
 		w.tail = append(w.tail, stripANSI(ev.Text))
 		if len(w.tail) > r.opts.Lines {
@@ -352,6 +357,39 @@ func (r *Renderer) commit(w *win) {
 	for _, l := range lines {
 		io.WriteString(r.out, l+"\x1b[0m\r\n")
 	}
+}
+
+// markerRe matches a message line (ADR 0018): ::name params::text, where
+// params are ignored, as in GitHub Actions.
+var markerRe = regexp.MustCompile(`^::(notice|warning|error|done)(?: [^:]*)?::(.*)$`)
+
+var (
+	noticeStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color("39"))
+	warningStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("214"))
+	errorStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("1")).Bold(true)
+	doneStyle    = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(lipgloss.Color("2")).Padding(0, 2).Bold(true)
+)
+
+// message renders a marker line for the screen, with "\r\n" line ends;
+// see docs/reference/output.md#messages.
+func message(line string) (string, bool) {
+	m := markerRe.FindStringSubmatch(line)
+	if m == nil {
+		return "", false
+	}
+	text := m[2]
+	var out string
+	switch m[1] {
+	case "notice":
+		out = noticeStyle.Render("• " + text)
+	case "warning":
+		out = warningStyle.Render("! " + text)
+	case "error":
+		out = errorStyle.Render("✗ " + text)
+	case "done":
+		out = doneStyle.Render(text)
+	}
+	return strings.ReplaceAll(out, "\n", "\x1b[0m\r\n") + "\x1b[0m\r\n", true
 }
 
 var failedRunRe = regexp.MustCompile(`^task: Failed to run task "([^"]+)": exit status (\d+)`)
