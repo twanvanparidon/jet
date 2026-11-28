@@ -11,6 +11,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/twanvanparidon/jet/internal/cli"
+	"github.com/twanvanparidon/jet/internal/config"
 	"github.com/twanvanparidon/jet/internal/picker"
 	"github.com/twanvanparidon/jet/internal/taskbin"
 	"github.com/twanvanparidon/jet/internal/tasks"
@@ -46,6 +47,12 @@ func pick(inv cli.Invocation, stdout, stderr io.Writer) int {
 	if !interactive() {
 		return taskbin.Run(nil, os.Stdin, stdout, stderr)
 	}
+	cfg, err := loadConfig()
+	if err != nil {
+		fmt.Fprintln(stderr, "jet:", err)
+		return 1
+	}
+	_ = cfg // used by the stepped picker (issue 8)
 	listing, err := tasks.Load(taskbin.Name, "")
 	if err != nil {
 		var te *tasks.Error
@@ -65,6 +72,15 @@ func pick(inv cli.Invocation, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return taskbin.Run([]string{name}, os.Stdin, stdout, stderr)
+}
+
+// loadConfig reads the user config; see docs/reference/config.md.
+func loadConfig() (config.Config, error) {
+	path, err := config.Path()
+	if err != nil {
+		return config.Default(), nil
+	}
+	return config.Load(path)
 }
 
 // interactive reports whether a user can see and answer the picker: it
