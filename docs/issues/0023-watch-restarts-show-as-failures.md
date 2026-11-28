@@ -2,7 +2,7 @@
 id: 23
 title: Watch restarts show as failures
 kind: bug
-status: active
+status: done
 created: 2026-11-28
 labels: [runner]
 ---
@@ -38,3 +38,6 @@ Recorded go-task 3.53.1 in each case to find a signal that cannot match anything
 Fix: the [parser](../../internal/stream/stream.go) turns only the exact `context canceled` into a `Stopped` event; every other error stays `Failed`. The [renderer](../../internal/window/window.go) shows `Stopped` as `↻ title restarted after Ns` once task has said `Started watching for tasks`, and as `⊘ cancelled` otherwise. `Started watching` shows once as `◎ Watching ... for changes`; `finished running` is dropped, since the window already shows the outcome.
 
 Tests: new `watchrestart` and `watchfail` recordings (the recorder touches a watched file mid-run), golden screens, and table tests for every error text above. Checked with the real binary in watch mode.
+
+### 2026-11-28, Claude
+Done in dd98f27, merged into `main`.
