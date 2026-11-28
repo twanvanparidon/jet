@@ -31,6 +31,9 @@ func main() {
 // run executes one jet invocation and returns its exit code.
 func run(args []string, stdout, stderr io.Writer) int {
 	inv := cli.Parse(args)
+	if os.Getenv("JET_PLAIN") == "1" {
+		inv.Plain = true // docs/reference/environment.md
+	}
 	switch inv.Mode {
 	case cli.ModeVersion:
 		fmt.Fprintln(stdout, "jet", currentVersion())

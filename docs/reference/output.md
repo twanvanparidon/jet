@@ -37,6 +37,6 @@ There is one window per task. The title is the task's `desc`, else the first lin
 
 ## Plain mode
 
-Used when stdout is not a TTY, or `--plain` or `JET_PLAIN=1` is set. jet runs `task` with output untouched, as CI and AI agents see it.
+Used when stdin or stdout is not a terminal, or `--plain` or `JET_PLAIN=1` is set. jet runs `task` directly with output untouched, as CI and AI agents see it: stdout, stderr and exit code match plain `task` byte for byte, and jet sets none of the variables in [environment.md](environment.md). With `--plain` in a terminal, task gets that terminal itself, so its own prompts still work.
 
 Tasks with `interactive: true`, `prompt:` confirmations and var prompts always pass through, without a window.
