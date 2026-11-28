@@ -36,4 +36,5 @@ jet takes out only its own flags and commands; everything else goes to `task` in
 | --- | --- |
 | `0` | Success, or the picker was cancelled. |
 | `130` | Interrupted with Ctrl+C. |
+| `127` | `task` is not on `PATH`; jet prints an install hint. |
 | other | Passed through from `task`. |

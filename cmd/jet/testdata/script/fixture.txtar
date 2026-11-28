@@ -5,10 +5,6 @@
 exec task --list
 stdout 'build:\s+Build the project'
 
-# Until passthrough lands (issue 4), jet reports that running tasks is missing.
-! exec jet build
-stderr 'not implemented yet'
-
 -- Taskfile.yml --
 version: '3'
 
