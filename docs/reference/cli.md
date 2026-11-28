@@ -34,7 +34,11 @@ jet takes out only its own flags and commands; everything else goes to `task` in
 
 - Shows tasks with a `desc`; `--all` shows every task `task --list-all` lists.
 - Typing filters by task name first, then by name and `desc`; Up and Down (or Tab, Ctrl+P, Ctrl+N) move; Enter runs the task.
-- Esc or Ctrl+C runs nothing and exits `0`.
+- With at least `picker.steps_from` categories ([config](config.md)), the first step lists categories (`k3d ›  3 tasks`), then tasks without a colon. Enter on a category steps into it.
+- Typing in the first step searches categories and every task, so `k3d:st` finds `k3d:start` without stepping in.
+- Inside a category, Esc, or Backspace on an empty filter, goes back to the first step.
+- Categories without a visible task are left out.
+- Esc in the first step, or Ctrl+C anywhere, runs nothing and exits `0`.
 - The menu draws on stderr, so stdout carries only task output.
 - It needs a terminal on stdin and stderr; otherwise jet runs `task` without arguments.
 
