@@ -50,6 +50,12 @@ tasks:
         fi
         echo "All task versions passed"
 
+  release:check:
+    desc: Validate the release config and build a snapshot into dist/.
+    cmds:
+      - go run github.com/goreleaser/goreleaser/v2@latest check
+      - go run github.com/goreleaser/goreleaser/v2@latest release --snapshot --clean
+
   lint:
     desc: Check formatting and run go vet.
     cmds:

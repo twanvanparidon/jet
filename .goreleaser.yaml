@@ -1,0 +1,54 @@
+# Release build for jet; see docs/reference/install.md.
+# Run by .github/workflows/release.yml when a v* tag is pushed.
+version: 2
+
+project_name: jet
+
+builds:
+  - id: jet
+    main: ./cmd/jet
+    binary: jet
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: jet
+    formats: [tar.gz]
+    # install.sh builds this name: keep them in sync.
+    name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  use: git
+  sort: asc
+  groups:
+    - title: Features
+      regexp: '^feat(\(.+\))?!?:'
+      order: 0
+    - title: Fixes
+      regexp: '^fix(\(.+\))?!?:'
+      order: 1
+    - title: Other
+      order: 999
+  filters:
+    exclude:
+      - '^Merge '
+      - '^docs:'
+      - '^test:'
+
+release:
+  github:
+    owner: twanvanparidon
+    name: jet
