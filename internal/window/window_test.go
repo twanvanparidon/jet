@@ -1,6 +1,7 @@
 package window
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -33,6 +34,10 @@ func (s *screen) Write(p []byte) (int, error) {
 			case "J":
 				if s.row < len(s.rows) {
 					s.rows = append(s.rows[:s.row], cut(s.rows[s.row], s.col))
+				}
+			case "K":
+				if s.row < len(s.rows) {
+					s.rows[s.row] = cut(s.rows[s.row], s.col)
 				}
 			}
 			text = text[len(m[0]):]
@@ -223,5 +228,39 @@ func TestMessageNotInFailureBox(t *testing.T) {
 	got := s.String()
 	if strings.Count(got, "checking") != 1 || !strings.Contains(got, "│ boom") {
 		t.Errorf("screen:\n%s", got)
+	}
+}
+
+// Issue 20: a redraw overwrites the live area in place, in one write inside
+// synchronized output marks, and never erases it first; an unchanged frame
+// writes nothing.
+func TestRedrawInPlace(t *testing.T) {
+	var out bytes.Buffer
+	r := New(&out, Options{Width: func() int { return 40 }})
+	r.Write([]byte("task: \"build\" started\r\n[build] one\r\n"))
+
+	out.Reset()
+	r.mu.Lock()
+	r.redraw()
+	r.flush()
+	r.mu.Unlock()
+	if out.Len() != 0 {
+		t.Errorf("unchanged frame wrote %q", out.String())
+	}
+
+	r.mu.Lock()
+	r.frame++ // the spinner moves
+	r.redraw()
+	r.flush()
+	r.mu.Unlock()
+	got := out.String()
+	if !strings.HasPrefix(got, "\x1b[?2026h") || !strings.HasSuffix(got, "\x1b[?2026l") {
+		t.Errorf("redraw not wrapped in synchronized output: %q", got)
+	}
+	if strings.Contains(got, "\x1b[2A\r\x1b[J") {
+		t.Errorf("redraw erases the area before writing: %q", got)
+	}
+	if !strings.Contains(got, "\x1b[2A\r") || !strings.Contains(got, "\x1b[K") {
+		t.Errorf("redraw does not overwrite in place: %q", got)
 	}
 }

@@ -8,6 +8,7 @@
 package window
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"regexp"
@@ -66,8 +67,10 @@ type Renderer struct {
 	parser stream.Parser
 	roots  []*win
 	byKey  map[string]*win
-	drawn  int  // terminal rows the live area takes
-	paused bool // passthrough output is on screen; don't redraw over it
+	drawn  int          // terminal rows the live area takes
+	last   string       // the live area as last drawn, to skip identical frames
+	buf    bytes.Buffer // output for the current update, written in one piece
+	paused bool         // passthrough output is on screen; don't redraw over it
 	frame  int
 	stop   chan struct{}
 }
@@ -113,6 +116,7 @@ func (r *Renderer) Start() {
 				r.mu.Lock()
 				r.frame++
 				r.redraw()
+				r.flush()
 				r.mu.Unlock()
 			}
 		}
@@ -127,6 +131,7 @@ func (r *Renderer) Write(p []byte) (int, error) {
 		r.apply(ev)
 	}
 	r.redraw()
+	r.flush()
 	return len(p), nil
 }
 
@@ -169,7 +174,21 @@ func (r *Renderer) Finish(code int) {
 		r.commit(w)
 	}
 	r.roots = nil
-	io.WriteString(r.out, "\x1b[?25h")
+	r.buf.WriteString("\x1b[?25h")
+	r.flush()
+}
+
+// flush writes the update in one piece, inside synchronized output marks
+// so terminals that support them show it all at once: no frame is ever
+// seen half drawn, which looked like flicker.
+func (r *Renderer) flush() {
+	if r.buf.Len() == 0 {
+		return
+	}
+	io.WriteString(r.out, "\x1b[?2026h")
+	r.out.Write(r.buf.Bytes())
+	io.WriteString(r.out, "\x1b[?2026l")
+	r.buf.Reset()
 }
 
 func key(parents []string, task string) string {
@@ -203,7 +222,7 @@ func (r *Renderer) title(task string) string {
 func (r *Renderer) apply(ev stream.Event) {
 	if ev.Kind != stream.Passthrough && r.paused {
 		r.paused = false
-		io.WriteString(r.out, "\x1b[?25l")
+		r.buf.WriteString("\x1b[?25l")
 	}
 	switch ev.Kind {
 	case stream.Started:
@@ -212,7 +231,7 @@ func (r *Renderer) apply(ev stream.Event) {
 		w := r.window(ev.Parents, ev.Task)
 		if msg, ok := message(stripANSI(ev.Text)); ok {
 			r.clear()
-			io.WriteString(r.out, msg)
+			r.buf.WriteString(msg)
 			return
 		}
 		w.all = append(w.all, ev.Text)
@@ -248,14 +267,14 @@ func (r *Renderer) apply(ev stream.Event) {
 			}
 		}
 		r.clear()
-		io.WriteString(r.out, ev.Text+"\x1b[0m\r\n")
+		r.buf.WriteString(ev.Text + "\x1b[0m\r\n")
 	case stream.Passthrough:
 		if !r.paused {
 			r.clear()
 			r.paused = true
-			io.WriteString(r.out, "\x1b[?25h")
+			r.buf.WriteString("\x1b[?25h")
 		}
-		io.WriteString(r.out, ev.Text)
+		r.buf.WriteString(ev.Text)
 	case stream.Command:
 		// The command line is not shown; the title says what runs.
 	}
@@ -273,12 +292,15 @@ func (r *Renderer) removeRoot(w *win) {
 // clear erases the live area.
 func (r *Renderer) clear() {
 	if r.drawn > 0 {
-		fmt.Fprintf(r.out, "\x1b[%dA\r\x1b[J", r.drawn)
+		fmt.Fprintf(&r.buf, "\x1b[%dA\r\x1b[J", r.drawn)
 		r.drawn = 0
+		r.last = ""
 	}
 }
 
-// redraw replaces the live area with the running windows.
+// redraw rewrites the live area in place: each line is overwritten and its
+// end cleared, rather than erasing the area first, and an unchanged frame is
+// not written at all.
 func (r *Renderer) redraw() {
 	if r.paused {
 		return
@@ -287,11 +309,18 @@ func (r *Renderer) redraw() {
 	for _, w := range r.roots {
 		lines = append(lines, r.live(w, 0)...)
 	}
-	r.clear()
-	for _, l := range lines {
-		io.WriteString(r.out, l+"\x1b[0m\r\n")
+	frame := strings.Join(lines, "\n")
+	if r.drawn > 0 && frame == r.last {
+		return
 	}
-	r.drawn = len(lines)
+	if r.drawn > 0 {
+		fmt.Fprintf(&r.buf, "\x1b[%dA", r.drawn)
+	}
+	for _, l := range lines {
+		r.buf.WriteString("\r" + l + "\x1b[0m\x1b[K\r\n")
+	}
+	r.buf.WriteString("\r\x1b[J") // rows left over from a taller frame
+	r.drawn, r.last = len(lines), frame
 }
 
 func (r *Renderer) fit(s string) string {
@@ -355,7 +384,7 @@ func (r *Renderer) commit(w *win) {
 	}
 	walk(w, 0)
 	for _, l := range lines {
-		io.WriteString(r.out, l+"\x1b[0m\r\n")
+		r.buf.WriteString(l + "\x1b[0m\r\n")
 	}
 }
 
