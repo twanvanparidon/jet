@@ -1,0 +1,73 @@
+# reference/cli.md#picker: the menu in a terminal.
+[!exec:task] skip 'task is not installed'
+env HOME=$WORK/home
+
+# Tasks with a desc show; typing and Enter runs the match.
+pty -keys lint.keys jet
+stdout 'cluster:init'
+! stdout 'helper  '
+stdout 'lint ran'
+
+# --all shows tasks without a desc.
+pty -keys esc.keys jet --all
+stdout 'helper'
+
+# Esc runs nothing and exits 0.
+pty -keys esc.keys jet
+! stdout 'ran'
+stdout '\[exit 0\]'
+
+# With steps_from: 2 the first step lists categories, and Enter steps in.
+mkdir home/.jet
+cp steps.yaml home/.jet/config.yaml
+pty -keys step.keys jet
+stdout 'k3d ›  2 tasks'
+stdout 'k3d up ran'
+
+# A broken config stops the picker with the file and line.
+cp broken.yaml home/.jet/config.yaml
+! pty jet
+stdout 'config.yaml'
+stdout 'steps-from'
+
+-- lint.keys --
+"lint"
+"\r"
+-- esc.keys --
+"\x1b"
+-- step.keys --
+"k3d"
+"\r"
+"up"
+"\r"
+-- steps.yaml --
+picker:
+  steps_from: 2
+-- broken.yaml --
+picker:
+  steps-from: 2
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  lint:
+    desc: Run every lint step.
+    cmds:
+      - echo lint ran
+  cluster:init:
+    desc: Create the cluster.
+    cmds:
+      - echo init ran
+  k3d:up:
+    desc: Create or start the cluster.
+    cmds:
+      - echo k3d up ran
+  k3d:stop:
+    desc: Stop the cluster.
+    cmds:
+      - echo k3d stop ran
+  helper:
+    cmds:
+      - echo helper ran

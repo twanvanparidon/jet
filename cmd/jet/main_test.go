@@ -22,5 +22,8 @@ func TestScript(t *testing.T) {
 		Dir:                 "testdata/script",
 		RequireExplicitExec: true,
 		UpdateScripts:       os.Getenv("UPDATE_GOLDEN") == "1",
+		Cmds: map[string]func(*testscript.TestScript, bool, []string){
+			"pty": ptyCommand,
+		},
 	})
 }

@@ -1,0 +1,74 @@
+# ADR 0013: in a terminal, task runs in a pseudo-terminal, so prompts,
+# required vars and interactive commands work.
+[!exec:task] skip 'task is not installed'
+
+# Control: without a terminal, go-task refuses the prompt.
+! exec jet deploy
+stderr 'environment is not a terminal'
+
+# A prompt: confirmation is answered and respected.
+pty -keys yes.keys jet deploy
+stdout 'Deploy now\?'
+stdout 'deployed'
+stdout '\[exit 0\]'
+
+# Answering no cancels the task: go-task exits 201.
+! pty -keys no.keys jet deploy
+! stdout 'deployed'
+stdout 'cancelled by user'
+
+# A missing required var is asked for (task --interactive).
+pty -keys name.keys jet greet
+stdout 'hello world'
+
+# An interactive command gets a terminal on stdout.
+pty jet tty
+stdout 'stdout is a terminal'
+
+# reference/cli.md: Ctrl+C stops the run and jet exits 130.
+! pty -keys ctrl-c.keys jet sleep
+stdout '\[exit 130\]'
+
+# The starting size and later resizes reach the command.
+pty -rows 30 -cols 100 -keys resize.keys jet size
+stdout 'start 30 100'
+stdout 'after 40 120'
+
+-- yes.keys --
+"y\r"
+-- no.keys --
+"n\r"
+-- name.keys --
+"world\r"
+-- ctrl-c.keys --
+"\x03"
+-- resize.keys --
+resize 40 120
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  deploy:
+    prompt: Deploy now?
+    cmds:
+      - echo deployed
+  greet:
+    requires:
+      vars: [NAME]
+    cmds:
+      - echo hello {{.NAME}}
+  tty:
+    interactive: true
+    cmds:
+      - '[ -t 1 ] && echo "stdout is a terminal" || echo "stdout is not a terminal"'
+  sleep:
+    cmds:
+      - sleep 10
+  size:
+    interactive: true
+    cmds:
+      - echo "start $(stty size)"
+      - sleep 1.5
+      - echo "after $(stty size)"

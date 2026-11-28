@@ -32,7 +32,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "jet", currentVersion())
 		return 0
 	case cli.ModeRun:
-		return taskbin.Run(inv.Args, os.Stdin, stdout, stderr)
+		return runTask(inv, inv.Args, stdout, stderr)
 	case cli.ModePicker:
 		return pick(inv, stdout, stderr)
 	default:
@@ -70,7 +70,17 @@ func pick(inv cli.Invocation, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "jet:", err)
 		return 1
 	}
-	return taskbin.Run([]string{name}, os.Stdin, stdout, stderr)
+	return runTask(inv, []string{name}, stdout, stderr)
+}
+
+// runTask runs task with args. In a terminal, task runs in a
+// pseudo-terminal so its prompts and interactive commands work while jet
+// reads its output (ADR 0013); otherwise, or with --plain, it runs as is.
+func runTask(inv cli.Invocation, args []string, stdout, stderr io.Writer) int {
+	if !inv.Plain && taskbin.IsTerminal(os.Stdin) && taskbin.IsTerminal(os.Stdout) {
+		return taskbin.RunTerminal(args, os.Environ(), os.Stdin, stdout, stderr)
+	}
+	return taskbin.Run(args, os.Stdin, stdout, stderr)
 }
 
 // loadConfig reads the user config; see docs/reference/config.md.
