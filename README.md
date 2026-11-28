@@ -10,6 +10,14 @@ jet --watch flux:sync
 
 jet wraps the `task` binary. Plain `task` keeps working on the same Taskfiles with plain output, which is what CI and AI agents need.
 
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/twanvanparidon/jet/main/install.sh | sh
+```
+
+Installs into `~/.local/bin`; needs [go-task](https://taskfile.dev/installation) 3.45 or newer. Versions, options and releasing: [docs/reference/install.md](docs/reference/install.md).
+
 ## What it does
 
 - Needs only `task`; gum is gone.
@@ -23,7 +31,7 @@ jet wraps the `task` binary. Plain `task` keeps working on the same Taskfiles wi
 
 - [`docs/adr/`](docs/adr/): decisions and why, in [MADR](https://adr.github.io/madr/) format.
 - [`docs/components/`](docs/components/): what each part of jet is for.
-- [`docs/reference/`](docs/reference/): exact commands, config keys, variables and output rules.
+- [`docs/reference/`](docs/reference/): exact commands, config keys, variables, output rules and installing.
 - [`docs/issues/`](docs/issues/): issues, one Markdown file each.
 
 ## Development
@@ -32,6 +40,7 @@ jet wraps the `task` binary. Plain `task` keeps working on the same Taskfiles wi
 task build                       # build ./jet, versioned from git describe
 task test                        # unit tests and end-to-end scripts
 task test:versions               # the tests against every supported task version
+task release:check               # validate the release config and build a snapshot
 task lint                        # gofmt check and go vet
 UPDATE_GOLDEN=1 task test        # rewrite golden files after an intended change
 ```
@@ -46,4 +55,4 @@ The [reference docs](docs/reference/) are the spec ([ADR 0017](docs/adr/0017-tes
 
 ## Status
 
-Design stage; nothing is implemented yet.
+Early: every planned issue is done; no release is published yet.

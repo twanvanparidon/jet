@@ -1,0 +1,40 @@
+# Publishes a release when a v* tag is pushed: lint and the full test suite
+# first, then GoReleaser builds the archives and checksums.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # GoReleaser builds the changelog from history
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      # The end-to-end scripts run the real task; pin the newest tested version.
+      - name: Install task
+        run: go install github.com/go-task/task/v3/cmd/task@v3.53.1
+
+      - name: Lint
+        run: task lint
+
+      - name: Test
+        run: task test
+
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
