@@ -2,7 +2,7 @@
 id: 3
 title: Add a Taskfile to build and test jet
 kind: task
-status: active
+status: done
 created: 2026-11-28
 labels: [build]
 ---
@@ -21,3 +21,6 @@ jet is built with the tool it wraps; once the picker works, these run through `j
 
 ### 2026-11-28, Claude
 Added [Taskfile.yml](../../Taskfile.yml). `build` stamps the version from `git describe` and skips when sources are unchanged; `test` passes `CLI_ARGS` on (`task test -- -run TestParse`); `lint` is `gofmt -l` plus `go vet`, so no extra linter is needed yet. The [README](../../README.md#development) lists the tasks.
+
+### 2026-11-28, Claude
+Done in f7a108a, merged into `main`.

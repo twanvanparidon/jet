@@ -2,7 +2,7 @@
 id: 10
 title: Parse task events from the output stream
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [runner]
 ---
@@ -33,3 +33,6 @@ What the real stream looks like, recorded from go-task 3.53.1 in a pseudo-termin
 Command echo lines are not dropped but parsed as `Command` events, so a window can show the command it is running; the renderer decides. `TestParseIgnoresChunking` feeds every recording in 1, 2, 7 and 64 byte chunks; it caught passthrough losing `\r` when a line arrived whole.
 
 Unrelated finding for [issue 16](0016-decide-whether-to-keep-the-error-prefix.md): `- echo "info: up is done"` is invalid YAML (the `: ` makes a map), so every message line needs quoting: `- 'echo "info: up is done"'`.
+
+### 2026-11-28, Claude
+Done in 57c3837, merged into `main`.

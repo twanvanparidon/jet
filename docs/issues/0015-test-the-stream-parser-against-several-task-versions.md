@@ -2,7 +2,7 @@
 id: 15
 title: Test the stream parser against several `task` versions
 kind: task
-status: active
+status: done
 created: 2026-11-28
 labels: [runner, test]
 ---
@@ -26,3 +26,6 @@ Decided range, in [reference/cli.md](../reference/cli.md#task-versions): tested 
 `task test:versions` in [Taskfile.yml](../../Taskfile.yml) builds each version with `go install` into `.task/versions/` and runs the suite, naming the version that failed. Scripts that need windows use the `[task-windows]` condition; [windows_fallback.txtar](../../cmd/jet/testdata/script/windows_fallback.txtar) covers plain mode on old versions.
 
 Bug found on the way: the condition was first called `[windows]`, which testscript already defines as `GOOS == windows`, so every window script had been skipping silently on macOS since it was added. Renamed, and checked that the scripts now run.
+
+### 2026-11-28, Claude
+Done in b98f8b7, merged into `main`.

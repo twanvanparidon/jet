@@ -2,7 +2,7 @@
 id: 9
 title: Run `task` in a pseudo-terminal
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [runner]
 ---
@@ -30,3 +30,6 @@ The `pty` script command from [issue 2](0002-set-up-the-test-suite.md) is [pty_t
 - [picker_terminal.txtar](../../cmd/jet/testdata/script/picker_terminal.txtar): the picker checks from issues [6](0006-pick-a-task-from-a-fuzzy-menu.md) and [8](0008-step-the-picker-by-category.md) and a broken config, which were manual before.
 
 Answering "n" to a `prompt:` makes go-task exit `201`; jet passes that through.
+
+### 2026-11-28, Claude
+Done in 740ac63, merged into `main`.

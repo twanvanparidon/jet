@@ -2,7 +2,7 @@
 id: 16
 title: Decide whether to keep the `error:` prefix
 kind: task
-status: active
+status: done
 created: 2026-11-28
 labels: [runner]
 ---
@@ -21,3 +21,6 @@ Another input for the decision: prefixes ending in `:` force YAML quoting. `- ec
 
 ### 2026-11-28, Claude
 Decided with the maintainer: GitHub-style markers, `::notice::`, `::warning::`, `::error::` and jet's `::done::`, recorded in [ADR 0018](../adr/0018-github-style-message-markers.md), which supersedes ADR 0004. They need no YAML quoting (checked with go-task 3.53.1, a URL in the message included) and don't clash with tool output. [reference/output.md](../reference/output.md#messages) is updated; [issue 12](0012-style-message-prefixes.md) implements them.
+
+### 2026-11-28, Claude
+Done in f257d5d, merged into `main`.

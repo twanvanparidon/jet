@@ -2,7 +2,7 @@
 id: 17
 title: Captured task output is prefixed under jet
 kind: bug
-status: active
+status: done
 created: 2026-11-28
 labels: [runner]
 ---
@@ -31,3 +31,6 @@ Fixed by passing go-task's settings as flags to the top-level `task` only ([ADR 
 The regression script [capture.txtar](../../cmd/jet/testdata/script/capture.txtar) uses the verify-then-act pattern. It exposed a second bug: `--verbose` echoes a multi-line command with only its first line prefixed, so the source lines showed as passthrough. The [parser](../../internal/stream/stream.go) now drops them while the echo's color span is open; a new [multiline recording](../../internal/stream/testdata/multiline.events) covers it.
 
 Tests that run the real `task` now drop the user's `TASK_` variables in `TestMain`, so a shell setting can't change their results. `./jet test` passes in a terminal, and `task test:versions` passes on all five versions.
+
+### 2026-11-28, Claude
+Done in 2147206, merged into `main`.

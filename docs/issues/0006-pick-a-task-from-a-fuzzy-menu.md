@@ -2,7 +2,7 @@
 id: 6
 title: Pick a task from a fuzzy menu
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [picker]
 ---
@@ -29,3 +29,6 @@ Decisions, now in [reference/cli.md](../reference/cli.md#picker):
 - Without a terminal, bare `jet` runs `task`'s default task instead of failing, like plain mode.
 
 Model tests are in [picker_test.go](../../internal/picker/picker_test.go); the no-terminal case is a [script](../../cmd/jet/testdata/script/picker_no_terminal.txtar). The full menu was checked by hand in a pseudo-terminal; it draws nothing at size 0x0, so the terminal command in [issue 9](0009-run-task-in-a-pseudo-terminal.md) must set a window size.
+
+### 2026-11-28, Claude
+Done in 5588bf5, merged into `main`.

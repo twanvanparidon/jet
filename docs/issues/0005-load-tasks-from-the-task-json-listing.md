@@ -2,7 +2,7 @@
 id: 5
 title: Load tasks from the `task` JSON listing
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [picker]
 ---
@@ -25,3 +25,6 @@ Run `task --list-all --json --nested --no-status` and parse it into categories a
 [`tasks.Load`](../../internal/tasks/tasks.go) runs the listing and [`tasks.Parse`](../../internal/tasks/tasks.go) splits it into root tasks and categories, flattening deeper namespaces into their first segment (`k8s:lint:render` is in `k8s`). The [fixture](../../internal/tasks/testdata/fixture/Taskfile.yml) covers includes, a root task with a colon, an alias, an internal task (task leaves it out) and a `status:` that must not run.
 
 Tests in [tasks_test.go](../../internal/tasks/tasks_test.go): the raw JSON is a golden file with absolute paths replaced by `$FIXTURE`, so parsing is tested without `task` installed. A failed listing returns `*tasks.Error` with task's exit code and stderr; the [picker](0006-pick-a-task-from-a-fuzzy-menu.md) prints that stderr as is.
+
+### 2026-11-28, Claude
+Done in 7aa386c, merged into `main`.

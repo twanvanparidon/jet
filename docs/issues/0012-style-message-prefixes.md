@@ -2,7 +2,7 @@
 id: 12
 title: Style message prefixes
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [runner]
 ---
@@ -26,3 +26,6 @@ The markers changed: [ADR 0018](../adr/0018-github-style-message-markers.md) rep
 The [renderer](../../internal/window/window.go) matches `::notice::`, `::warning::`, `::error::` and `::done::` on output lines, ignores parameters (`::warning title=Age::...`), prints the styled message above the live area and keeps it out of the window and its failure box. Styles are in [reference/output.md](../reference/output.md#messages).
 
 Tests: unit tests in [window_test.go](../../internal/window/window_test.go); the recorded stream fixture now uses `::notice::`, so the replayed [parallel screen](../../internal/window/testdata/parallel.screen) shows a styled message; [messages.txtar](../../cmd/jet/testdata/script/messages.txtar) checks styling in a terminal and raw markers without one.
+
+### 2026-11-28, Claude
+Done in 5b3beb4, merged into `main`.

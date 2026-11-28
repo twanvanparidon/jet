@@ -2,7 +2,7 @@
 id: 14
 title: Scaffold Taskfiles with `jet init` and `jet add`
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [scaffold]
 ---
@@ -28,3 +28,6 @@ New projects copy their Taskfile layout by hand.
 - On macOS, `Taskfile.yml` also finds `taskfile.yaml`, so the existing file is named as stored on disk.
 
 Tests: [scaffold_test.go](../../internal/scaffold/scaffold_test.go) covers the text edits, errors, and that `task` accepts the result with `dir: .`; [scaffold.txtar](../../cmd/jet/testdata/script/scaffold.txtar) compares the written files. Exit code `2` for usage errors is now in [reference/cli.md](../reference/cli.md).
+
+### 2026-11-28, Claude
+Done in 69f96a1, merged into `main`.
