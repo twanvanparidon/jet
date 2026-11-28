@@ -15,6 +15,9 @@ tasks:
       - '**/*.go'
     generates:
       - jet
+    # Also rebuild when the version changed, such as after a commit.
+    status:
+      - test "$(./jet --version 2>/dev/null)" = "jet {{.VERSION}}"
     cmds:
       - go build -ldflags "-X main.version={{.VERSION}}" -o jet ./cmd/jet
 
