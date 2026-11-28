@@ -30,6 +30,12 @@ jet takes out only its own flags and commands; everything else goes to `task` in
 - Any other `--` and everything after it go to `task` unchanged, as its `CLI_ARGS`: `jet build -- --plain` passes `--plain` to the `build` task.
 - Without arguments left for `task`, jet opens the picker: `jet --all`.
 
+## Terminal
+
+- When stdin and stdout are terminals, jet runs `task --interactive <args>` in a pseudo-terminal ([ADR 0013](../adr/0013-run-task-in-a-pseudo-terminal.md)), so `prompt:` confirmations, missing `requires` vars and `interactive: true` commands work.
+- jet's terminal is in raw mode while task runs: every key, Ctrl+C included, goes to task, and size changes follow.
+- Without a terminal, or with `--plain`, jet runs `task <args>` directly.
+
 ## Picker
 
 - Shows tasks with a `desc`; `--all` shows every task `task --list-all` lists.
