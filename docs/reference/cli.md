@@ -45,7 +45,7 @@ jet takes out only its own flags and commands; everything else goes to `task` in
 - Inside a category, Esc, or Backspace on an empty filter, goes back to the first step.
 - Categories without a visible task are left out.
 - Esc in the first step, or Ctrl+C anywhere, runs nothing and exits `0`.
-- The menu draws on stderr, so stdout carries only task output.
+- The menu draws on stderr, so stdout carries only task output, and is erased when it closes. Rows longer than the terminal are cut with `…`.
 - It needs a terminal on stdin and stderr; otherwise jet runs `task` without arguments.
 
 ## Task versions

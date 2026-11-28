@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/charmbracelet/x/vt"
 	"github.com/creack/pty"
 	"github.com/rogpeppe/go-internal/testscript"
 )
@@ -23,7 +25,10 @@ import (
 // writes the screen output (ANSI codes stripped) to the script's stdout,
 // followed by "[exit N]".
 //
-//	pty [-rows N] [-cols N] [-keys file] [-env NAME]... program [args...]
+//	pty [-screen] [-rows N] [-cols N] [-keys file] [-env NAME]... program [args...]
+//
+// With -screen, the output is replayed through a VT emulator and the final
+// screen is printed instead, so a script can check what stays visible.
 //
 // The keys file holds one Go-quoted string per line ("lint\r", "\x1b"),
 // typed in order with a short pause before each. A line `resize ROWS COLS`
@@ -32,6 +37,11 @@ import (
 func ptyCommand(ts *testscript.TestScript, neg bool, args []string) {
 	rows, cols := 24, 80
 	var keysFile string
+	screenMode := false
+	if len(args) > 0 && args[0] == "-screen" {
+		screenMode = true
+		args = args[1:]
+	}
 	env := []string{"TERM=xterm-256color"}
 	for _, name := range []string{"PATH", "HOME", "WORK", "TMPDIR"} {
 		env = append(env, name+"="+ts.Getenv(name))
@@ -135,8 +145,12 @@ func ptyCommand(ts *testscript.TestScript, neg bool, args []string) {
 	}
 
 	mu.Lock()
-	screen := clean(out.String())
+	raw := out.String()
 	mu.Unlock()
+	screen := clean(raw)
+	if screenMode {
+		screen = finalScreen(raw, cols, rows)
+	}
 	fmt.Fprintf(ts.Stdout(), "%s\n[exit %d]\n", screen, code)
 	if (code != 0) != neg {
 		ts.Fatalf("pty: %s exited with %d", args[0], code)
@@ -151,6 +165,27 @@ func clean(s string) string {
 	s = ansi.ReplaceAllString(s, "")
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	return strings.ReplaceAll(s, "\r", "\n")
+}
+
+// finalScreen replays raw terminal output through a VT emulator and returns
+// the visible text, trailing blanks trimmed.
+func finalScreen(raw string, cols, rows int) string {
+	term := vt.NewEmulator(cols, rows)
+	go io.Copy(io.Discard, term) // replies to terminal queries
+	term.Write([]byte(raw))
+	var lines []string
+	for y := 0; y < rows; y++ {
+		var b strings.Builder
+		for x := 0; x < cols; x++ {
+			if c := term.CellAt(x, y); c != nil && c.Content != "" {
+				b.WriteString(c.Content)
+			} else {
+				b.WriteByte(' ')
+			}
+		}
+		lines = append(lines, strings.TrimRight(b.String(), " "))
+	}
+	return strings.TrimRight(strings.Join(lines, "\n"), "\n")
 }
 
 func lookPath(ts *testscript.TestScript, name string) string {

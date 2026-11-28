@@ -12,6 +12,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/sahilm/fuzzy"
 
 	"github.com/twanvanparidon/jet/internal/tasks"
@@ -73,7 +74,13 @@ func (m Menu) Items() []Item {
 // task name, or ErrCancelled. The menu steps by category when it has at
 // least stepsFrom categories; 0 never steps.
 func Pick(menu Menu, stepsFrom int, in io.Reader, out io.Writer) (string, error) {
-	final, err := tea.NewProgram(New(menu, stepsFrom), tea.WithInput(in), tea.WithOutput(out)).Run()
+	model := New(menu, stepsFrom)
+	final, err := tea.NewProgram(model, tea.WithInput(in), tea.WithOutput(out)).Run()
+	// Bubble Tea leaves its last frame on screen when it exits inline: it
+	// moves below the frame and only erases what follows. Erase the menu.
+	if h := *model.drawn; h > 0 {
+		fmt.Fprintf(out, "\x1b[%dA\r\x1b[J", h)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -115,6 +122,9 @@ type Model struct {
 	offset    int
 	chosen    string
 	cancelled bool
+
+	width int  // terminal width; rows are cut to it so each takes one line
+	drawn *int // lines in the last menu frame, shared with Pick to erase it
 }
 
 type match struct {
@@ -134,6 +144,7 @@ func New(menu Menu, stepsFrom int) Model {
 		menu:    menu,
 		stepped: stepsFrom > 0 && len(menu.Groups) >= stepsFrom,
 		group:   -1,
+		drawn:   new(int),
 	}
 	m.refresh()
 	return m
@@ -142,6 +153,10 @@ func New(menu Menu, stepsFrom int) Model {
 func (m Model) Init() tea.Cmd { return textinput.Blink }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if size, ok := msg.(tea.WindowSizeMsg); ok {
+		m.width = size.Width
+		return m, nil
+	}
 	if key, ok := msg.(tea.KeyPressMsg); ok {
 		switch key.Keystroke() {
 		case "ctrl+c":
@@ -318,7 +333,16 @@ func (m Model) View() tea.View {
 		b.WriteString(descStyle.Render("  no match") + "\n")
 	}
 	fmt.Fprintf(&b, "%s\n", descStyle.Render(fmt.Sprintf("  %d/%d", len(m.matches), len(m.entries))))
-	return tea.NewView(b.String())
+	content := b.String()
+	if m.width > 0 {
+		lines := strings.Split(strings.TrimSuffix(content, "\n"), "\n")
+		for i, l := range lines {
+			lines[i] = ansi.Truncate(l, m.width-1, "…")
+		}
+		content = strings.Join(lines, "\n") + "\n"
+	}
+	*m.drawn = strings.Count(content, "\n")
+	return tea.NewView(content)
 }
 
 func highlight(name string, indexes []int, base lipgloss.Style) string {

@@ -30,6 +30,16 @@ cp broken.yaml home/.jet/config.yaml
 stdout 'config.yaml'
 stdout 'steps-from'
 
+# Issue 19: the menu is erased when it closes; only the task's output stays.
+cp steps.yaml home/.jet/config.yaml
+pty -screen -keys lint.keys jet
+! stdout 'Pick a task|cluster:init|/4'
+stdout 'Run every lint step.|lint ran'
+pty -screen -keys step.keys jet
+! stdout 'esc to go back|k3d:stop|/2'
+pty -screen -keys esc.keys jet
+! stdout 'lint|›'
+
 -- lint.keys --
 "lint"
 "\r"
