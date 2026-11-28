@@ -1,0 +1,52 @@
+# reference/output.md#plain-mode: without a terminal, jet's output and exit
+# code match plain task byte for byte, and jet sets none of its variables.
+[!exec:task] skip 'task is not installed'
+
+exec task build
+cp stdout task.stdout
+cp stderr task.stderr
+exec jet build
+cmp stdout task.stdout
+cmp stderr task.stderr
+
+! exec task broken
+cp stdout task.stdout
+cp stderr task.stderr
+! exec jet broken
+cmp stdout task.stdout
+cmp stderr task.stderr
+
+exec jet envs
+stdout '^output=unset verbose=unset force=unset clicolor=unset jet=unset$'
+
+# In a terminal, --plain and JET_PLAIN=1 do the same: task runs directly.
+pty jet --plain envs
+stdout 'output=unset verbose=unset force=unset clicolor=unset jet=unset'
+env JET_PLAIN=1
+pty -env JET_PLAIN jet envs
+stdout 'output=unset verbose=unset force=unset clicolor=unset jet=unset'
+env JET_PLAIN=
+
+# Control: window mode sets them (shown through a failing task's output box).
+! pty jet envs-fail
+stdout 'output=prefixed verbose=true force=1 clicolor=1 jet=1'
+
+-- Taskfile.yml --
+version: '3'
+
+tasks:
+  build:
+    cmds:
+      - echo building
+      - echo done
+  broken:
+    cmds:
+      - echo "going down" >&2; exit 2
+  envs:
+    silent: true
+    cmds:
+      - echo "output=${TASK_OUTPUT:-unset} verbose=${TASK_VERBOSE:-unset} force=${FORCE_COLOR:-unset} clicolor=${CLICOLOR_FORCE:-unset} jet=${JET:-unset}"
+  envs-fail:
+    silent: true
+    cmds:
+      - echo "output=${TASK_OUTPUT:-unset} verbose=${TASK_VERBOSE:-unset} force=${FORCE_COLOR:-unset} clicolor=${CLICOLOR_FORCE:-unset} jet=${JET:-unset}"; exit 1
