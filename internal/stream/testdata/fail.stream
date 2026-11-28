@@ -1,0 +1,6 @@
+[35mtask: "fail" started
+[0m[32mtask: [fail] echo before; exit 3
+[0m[[33mfail[0m] before
+[31mtask: "fail" failed: exit status 3
+[0m[31mtask: Failed to run task "fail": exit status 3
+[0m
