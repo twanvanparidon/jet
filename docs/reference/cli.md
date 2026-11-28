@@ -4,7 +4,7 @@
 
 | Command | Does |
 | --- | --- |
-| `jet` | Open the picker. |
+| `jet` | Open the picker; without a terminal, run `task`'s default task instead. |
 | `jet <task>... [flags] [VAR=value]...` | Run tasks; same arguments as `task`. |
 | `jet -- <task>` | Run a task whose name clashes with a jet command. |
 | `jet init` | Write a minimal root `Taskfile.yml`. |
@@ -29,6 +29,14 @@ jet takes out only its own flags and commands; everything else goes to `task` in
 - A leading `--` only marks the rest as task arguments: `jet -- init` runs a task named `init`.
 - Any other `--` and everything after it go to `task` unchanged, as its `CLI_ARGS`: `jet build -- --plain` passes `--plain` to the `build` task.
 - Without arguments left for `task`, jet opens the picker: `jet --all`.
+
+## Picker
+
+- Shows tasks with a `desc`; `--all` shows every task `task --list-all` lists.
+- Typing filters by task name first, then by name and `desc`; Up and Down (or Tab, Ctrl+P, Ctrl+N) move; Enter runs the task.
+- Esc or Ctrl+C runs nothing and exits `0`.
+- The menu draws on stderr, so stdout carries only task output.
+- It needs a terminal on stdin and stderr; otherwise jet runs `task` without arguments.
 
 ## Exit codes
 

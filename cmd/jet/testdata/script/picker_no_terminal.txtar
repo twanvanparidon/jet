@@ -1,0 +1,19 @@
+# reference/cli.md: without a terminal, bare jet runs task's default task.
+[!exec:task] skip 'task is not installed'
+
+exec jet
+stdout '^default ran$'
+
+# jet flags alone still mean "no task arguments".
+exec jet --all
+stdout '^default ran$'
+
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  default:
+    cmds:
+      - echo default ran
