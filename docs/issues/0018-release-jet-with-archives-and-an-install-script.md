@@ -2,7 +2,7 @@
 id: 18
 title: Release jet with archives and an install script
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [build]
 ---
@@ -27,3 +27,6 @@ Pushing a `v*` tag runs the tests and publishes a GitHub release with archives f
 Checked locally: `goreleaser check` passes, a snapshot build produced all four archives, and `install.sh` installed the real darwin/arm64 snapshot archive from a `file://` release layout. [install_test.go](../../internal/installsh/install_test.go) runs `install.sh` against a fake GitHub release server: latest and pinned versions, the PATH and task warnings, a bad checksum, a missing checksum entry and an unknown version. Usage and releasing are in [reference/install.md](../reference/install.md).
 
 Not checked: the workflow itself has not run on GitHub yet.
+
+### 2026-11-28, Claude
+Done in e4356b1, merged into `main`. The release workflow runs for the first time on the first `v*` tag.
