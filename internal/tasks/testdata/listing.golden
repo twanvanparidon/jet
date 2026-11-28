@@ -1,0 +1,10 @@
+root:
+  helper desc="" summary="" aliases=[]
+  lint desc="Run every lint step." summary="" aliases=[]
+category cluster:
+  cluster:init desc="Create the cluster." summary="Create the cluster and bring Flux up.\nRuns k3d:up first.\n" aliases=[]
+category k3d:
+  k3d:create desc="" summary="Create a new cluster." aliases=[]
+  k3d:up desc="Create or start the cluster." summary="" aliases=[k3d:start-all]
+category k8s:
+  k8s:lint:render desc="Render every kustomization." summary="" aliases=[]

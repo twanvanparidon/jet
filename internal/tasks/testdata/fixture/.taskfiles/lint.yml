@@ -1,0 +1,7 @@
+version: '3'
+
+tasks:
+  render:
+    desc: Render every kustomization.
+    cmds:
+      - echo render
