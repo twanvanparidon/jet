@@ -1,0 +1,53 @@
+# reference/cli.md: everything that is not jet's goes to task unchanged.
+[!exec:task] skip 'task is not installed'
+
+# A task name runs the task.
+exec jet build
+stdout '^built$'
+
+# VAR=value arguments reach task.
+exec jet greet NAME=world
+stdout '^hello world$'
+
+# Unknown flags reach task: --list-all lists instead of running.
+exec jet --list-all
+stdout '^\* greet:'
+! stdout '^built$'
+
+# A -- after a task is task's CLI_ARGS, jet's own flags included.
+exec jet args -- --plain x
+stdout '^--plain x$'
+
+# A leading -- runs a task whose name is a jet command.
+exec jet -- init
+stdout '^task init ran$'
+
+# reference/cli.md: the exit code of task is jet's exit code.
+exec sh -c 'task fail >/dev/null 2>&1; t=$?; jet fail >/dev/null 2>&1; j=$?; echo "task=$t jet=$j"'
+stdout '^task=201 jet=201$'
+exec sh -c 'task -x fail >/dev/null 2>&1; t=$?; jet -x fail >/dev/null 2>&1; j=$?; echo "task=$t jet=$j"'
+stdout '^task=3 jet=3$'
+exec sh -c 'task nope >/dev/null 2>&1; t=$?; jet nope >/dev/null 2>&1; j=$?; echo "task=$t jet=$j"'
+stdout '^task=200 jet=200$'
+
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  build:
+    cmds:
+      - echo built
+  greet:
+    cmds:
+      - echo hello {{.NAME}}
+  args:
+    cmds:
+      - echo {{.CLI_ARGS}}
+  init:
+    cmds:
+      - echo task init ran
+  fail:
+    cmds:
+      - exit 3

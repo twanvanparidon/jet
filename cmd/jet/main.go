@@ -8,6 +8,7 @@ import (
 	"runtime/debug"
 
 	"github.com/twanvanparidon/jet/internal/cli"
+	"github.com/twanvanparidon/jet/internal/taskbin"
 )
 
 // version is set at build time with -ldflags "-X main.version=<v>".
@@ -24,6 +25,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case cli.ModeVersion:
 		fmt.Fprintln(stdout, "jet", currentVersion())
 		return 0
+	case cli.ModeRun:
+		return taskbin.Run(inv.Args, os.Stdin, stdout, stderr)
 	default:
 		fmt.Fprintln(stderr, "jet: not implemented yet")
 		return 1
