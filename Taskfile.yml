@@ -23,6 +23,33 @@ tasks:
     cmds:
       - go test ./... {{.CLI_ARGS}}
 
+  test:versions:
+    desc: Run the tests against every supported task version.
+    vars:
+      # Oldest supported, the window minimum, and the newest tested.
+      VERSIONS: v3.45.0 v3.48.0 v3.50.0 v3.52.0 v3.53.1
+      DIR: '{{.ROOT_DIR}}/.task/versions'
+    cmds:
+      - |
+        failed=""
+        for v in {{.VERSIONS}}; do
+          bin="{{.DIR}}/$v"
+          if [ ! -x "$bin/task" ]; then
+            echo "Building task $v"
+            GOBIN="$bin" go install "github.com/go-task/task/v3/cmd/task@$v" || exit 1
+          fi
+          echo "Testing with task $v"
+          if ! PATH="$bin:$PATH" go test -count=1 ./... >"{{.DIR}}/$v.log" 2>&1; then
+            echo "  FAILED with task $v, see .task/versions/$v.log"
+            failed="$failed $v"
+          fi
+        done
+        if [ -n "$failed" ]; then
+          echo "Failed with task:$failed"
+          exit 1
+        fi
+        echo "All task versions passed"
+
   lint:
     desc: Check formatting and run go vet.
     cmds:

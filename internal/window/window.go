@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -228,6 +229,19 @@ func (r *Renderer) apply(ev stream.Event) {
 			r.removeRoot(w)
 		}
 	case stream.Log:
+		// task 3.52 prints no `failed` line; its summary line has the code.
+		if m := failedRunRe.FindStringSubmatch(stripANSI(ev.Text)); m != nil {
+			if w, ok := r.byKey[key(ev.Parents, m[1])]; ok && w.state == running {
+				w.end = r.opts.Now()
+				w.state = failed
+				w.exit, _ = strconv.Atoi(m[2])
+				if w.parent == nil {
+					r.clear()
+					r.commit(w)
+					r.removeRoot(w)
+				}
+			}
+		}
 		r.clear()
 		io.WriteString(r.out, ev.Text+"\x1b[0m\r\n")
 	case stream.Passthrough:
@@ -339,6 +353,8 @@ func (r *Renderer) commit(w *win) {
 		io.WriteString(r.out, l+"\x1b[0m\r\n")
 	}
 }
+
+var failedRunRe = regexp.MustCompile(`^task: Failed to run task "([^"]+)": exit status (\d+)`)
 
 var ansiRe = regexp.MustCompile(`\x1b\[[0-9;?<>=$]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(\x07|\x1b\\)`)
 

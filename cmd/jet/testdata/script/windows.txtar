@@ -1,5 +1,6 @@
 # reference/output.md: a live window per task in a terminal.
 [!exec:task] skip 'task is not installed'
+[!task-windows] skip 'needs task 3.52 or newer'
 
 # A running task shows its title, timer and last output lines, then
 # collapses to one line. The title is the desc.

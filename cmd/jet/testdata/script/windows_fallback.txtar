@@ -1,0 +1,31 @@
+# reference/cli.md#task-versions: with task older than 3.52, jet runs in
+# plain mode in a terminal instead of drawing windows. Runs only in the
+# version matrix (task test:versions).
+[!exec:task] skip 'task is not installed'
+[task-windows] skip 'task is new enough for windows'
+
+pty jet slow
+stdout 'step 1'
+stdout 'step 2'
+! stdout '✓'
+
+# Prompts still work: task gets the real terminal.
+pty -keys yes.keys jet deploy
+stdout 'deployed'
+
+-- yes.keys --
+"y\r"
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  slow:
+    desc: Do something slow
+    cmds:
+      - echo "step 1"; sleep 0.5; echo "step 2"
+  deploy:
+    prompt: Deploy now?
+    cmds:
+      - echo deployed

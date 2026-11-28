@@ -6,7 +6,7 @@ env HOME=$WORK/home
 pty -keys lint.keys jet
 stdout 'cluster:init'
 ! stdout 'helper  '
-stdout '✓ Run every lint step.'
+stdout '✓ Run every lint step.|lint ran'
 
 # --all shows tasks without a desc.
 pty -keys esc.keys jet --all
@@ -14,7 +14,7 @@ stdout 'helper'
 
 # Esc runs nothing and exits 0.
 pty -keys esc.keys jet
-! stdout '✓'
+! stdout '✓|ran'
 stdout '\[exit 0\]'
 
 # With steps_from: 2 the first step lists categories, and Enter steps in.
@@ -22,7 +22,7 @@ mkdir home/.jet
 cp steps.yaml home/.jet/config.yaml
 pty -keys step.keys jet
 stdout 'k3d ›  2 tasks'
-stdout '✓ Create or start the cluster.'
+stdout '✓ Create or start the cluster.|k3d up ran'
 
 # A broken config stops the picker with the file and line.
 cp broken.yaml home/.jet/config.yaml

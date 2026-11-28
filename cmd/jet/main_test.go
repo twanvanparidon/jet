@@ -1,10 +1,13 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"testing"
 
 	"github.com/rogpeppe/go-internal/testscript"
+
+	"github.com/twanvanparidon/jet/internal/taskbin"
 )
 
 // TestMain lets scripts run jet as a command without building it first.
@@ -24,6 +27,14 @@ func TestScript(t *testing.T) {
 		UpdateScripts:       os.Getenv("UPDATE_GOLDEN") == "1",
 		Cmds: map[string]func(*testscript.TestScript, bool, []string){
 			"pty": ptyCommand,
+		},
+		// [task-windows]: the installed task is new enough for windows; older
+		// ones fall back to plain mode (reference/cli.md#task-versions).
+		Condition: func(cond string) (bool, error) {
+			if cond == "task-windows" {
+				return taskbin.SupportsWindows(), nil
+			}
+			return false, fmt.Errorf("unknown condition %q", cond)
 		},
 	})
 }

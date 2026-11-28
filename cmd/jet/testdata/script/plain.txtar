@@ -28,8 +28,8 @@ stdout 'output=unset verbose=unset force=unset clicolor=unset jet=unset'
 env JET_PLAIN=
 
 # Control: window mode sets them (shown through a failing task's output box).
-! pty jet envs-fail
-stdout 'output=prefixed verbose=true force=1 clicolor=1 jet=1'
+[task-windows] ! pty jet envs-fail
+[task-windows] stdout 'output=prefixed verbose=true force=1 clicolor=1 jet=1'
 
 -- Taskfile.yml --
 version: '3'

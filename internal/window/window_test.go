@@ -166,3 +166,15 @@ func TestLiveWindowShowsLastLines(t *testing.T) {
 		t.Errorf("live area:\n%s", got)
 	}
 }
+
+// task 3.52 has no `failed` line; the summary line gives the exit code.
+func TestFailureFromSummaryLine(t *testing.T) {
+	var s screen
+	r := New(&s, Options{})
+	r.Write([]byte("task: \"x\" started\r\n[x] out\r\ntask: Failed to run task \"x\": exit status 4\r\n"))
+	r.Finish(201)
+	got := s.String()
+	if !strings.Contains(got, "✗ x failed with exit code 4") || !strings.Contains(got, "│ out") {
+		t.Errorf("screen:\n%s", got)
+	}
+}
