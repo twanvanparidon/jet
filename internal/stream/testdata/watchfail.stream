@@ -1,0 +1,14 @@
+[32mtask: Started watching for tasks: watchfail
+[0m[35mtask: "watchfail" started
+[0m[32mtask: [watchfail] echo going; exit 3
+[0m[32mtask: watching new dir: .
+[0m[[33mwatchfail[0m] going
+[31mtask: "watchfail" failed: exit status 3
+[0m[31mtask: Failed to run task "watchfail": exit status 3
+[0m[35mtask: received watch event: WRITE         "/private$DIR/watch-input.txt"
+[0m[35mtask: "watchfail" started
+[0m[32mtask: [watchfail] echo going; exit 3
+[0m[[33mwatchfail[0m] going
+[31mtask: "watchfail" failed: exit status 3
+[0m[31mtask: Failed to run task "watchfail": exit status 3
+[0m

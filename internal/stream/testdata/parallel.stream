@@ -1,8 +1,8 @@
 [35mtask: "up" started
 [0m[35mtask: "b" started
 [0m[32mtask: [b] echo b1; sleep 0.1; printf "no-newline"
-[0m[35mtask: "a" started
-[0m[32mtask: [a] echo a1; sleep 0.2; echo a2
+[35mtask: "a" started
+[0m[0m[32mtask: [a] echo a1; sleep 0.2; echo a2
 [0m[[33ma[0m] a1
 [[34mb[0m] b1
 [[34mb[0m] no-newline

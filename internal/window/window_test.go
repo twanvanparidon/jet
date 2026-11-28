@@ -117,6 +117,8 @@ func TestFinalScreen(t *testing.T) {
 		{"fail", 201},
 		{"prompt", 0},
 		{"interactive", 0},
+		{"watchrestart", 137}, // stopped by the recorder, like Ctrl+C
+		{"watchfail", 137},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -279,5 +281,35 @@ func TestUpToDateClosesInOrder(t *testing.T) {
 	want := "✓ Create the age key (up to date)\n✓ sops:secret (0s)\n"
 	if got != want {
 		t.Errorf("screen:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+// Issue 23: a watch restart is not a failure; a real failure in watch mode
+// still is.
+func TestWatchRestartIsNotAFailure(t *testing.T) {
+	got := render(t, "watchrestart", 0, Options{})
+	for _, want := range []string{"◎ Watching watched for changes", "↻ watched restarted after 0s", "✓ watched (0s)"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("screen lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "✗") || strings.Contains(got, "╭") || strings.Contains(got, "finished running") {
+		t.Errorf("restart shown as a failure, or noise left:\n%s", got)
+	}
+
+	got = render(t, "watchfail", 0, Options{})
+	if strings.Count(got, "✗ watchfail failed with exit code 3") != 2 || strings.Contains(got, "↻") {
+		t.Errorf("real failures in watch mode:\n%s", got)
+	}
+}
+
+// Without watch mode, a stopped run is cancelled, not restarted.
+func TestStoppedOutsideWatchIsCancelled(t *testing.T) {
+	var s screen
+	r := New(&s, Options{})
+	r.Write([]byte("task: \"x\" started\r\ntask: \"x\" failed: context canceled\r\n"))
+	r.Finish(0)
+	if got := s.String(); !strings.Contains(got, "⊘ x cancelled after 0s") {
+		t.Errorf("screen:\n%s", got)
 	}
 }

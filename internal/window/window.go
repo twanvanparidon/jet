@@ -42,6 +42,7 @@ const (
 	succeeded
 	failed
 	cancelled
+	restarted // stopped by watch mode for a new run
 )
 
 type win struct {
@@ -72,8 +73,11 @@ type Renderer struct {
 	last   string       // the live area as last drawn, to skip identical frames
 	buf    bytes.Buffer // output for the current update, written in one piece
 	paused bool         // passthrough output is on screen; don't redraw over it
-	frame  int
-	stop   chan struct{}
+	// watching is set once task reports watch mode: a stopped run is a
+	// restart then.
+	watching bool
+	frame    int
+	stop     chan struct{}
 }
 
 var frames = []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}
@@ -240,6 +244,22 @@ func (r *Renderer) apply(ev stream.Event) {
 		if len(w.tail) > r.opts.Lines {
 			w.tail = w.tail[len(w.tail)-r.opts.Lines:]
 		}
+	case stream.Watching:
+		r.watching = true
+		r.clear()
+		r.buf.WriteString(dimStyle.Render("◎ Watching "+ev.Text+" for changes; Ctrl+C stops") + "\x1b[0m\r\n")
+	case stream.Stopped:
+		w := r.window(ev.Parents, ev.Task)
+		w.end = r.opts.Now()
+		w.state = cancelled
+		if r.watching {
+			w.state = restarted
+		}
+		if w.parent == nil {
+			r.clear()
+			r.commit(w)
+			r.removeRoot(w)
+		}
 	case stream.Finished, stream.Failed, stream.UpToDate:
 		w := r.window(ev.Parents, ev.Task)
 		w.end = r.opts.Now()
@@ -361,6 +381,8 @@ func (r *Renderer) summary(w *win) string {
 		return failStyle.Render(fmt.Sprintf("✗ %s failed with exit code %d (%ds)", w.title, w.exit, s))
 	case cancelled:
 		return cancelStyle.Render(fmt.Sprintf("⊘ %s cancelled after %ds", w.title, s))
+	case restarted:
+		return dimStyle.Render(fmt.Sprintf("↻ %s restarted after %ds", w.title, s))
 	default:
 		if w.upToDate {
 			return okStyle.Render(fmt.Sprintf("✓ %s (up to date)", w.title))

@@ -21,15 +21,23 @@ import (
 // pause, for prompts.
 var recordings = []struct {
 	name, task, keys string
+	// touch lists when to change watch-input.txt, for watch mode; the
+	// recording then stops after watchFor, since watch mode never ends.
+	touch []time.Duration
 }{
-	{"parallel", "up", ""},
-	{"fail", "fail", ""},
-	{"prompt", "ask", "y\r"},
-	{"interactive", "tty", ""},
-	{"multiline", "multi", ""},
-	{"uptodate", "current", ""},
-	{"skipping", "skipping", ""},
+	{"parallel", "up", "", nil},
+	{"fail", "fail", "", nil},
+	{"prompt", "ask", "y\r", nil},
+	{"interactive", "tty", "", nil},
+	{"multiline", "multi", "", nil},
+	{"uptodate", "current", "", nil},
+	{"skipping", "skipping", "", nil},
+	{"watchrestart", "watched", "", []time.Duration{500 * time.Millisecond}},
+	{"watchfail", "watchfail", "", []time.Duration{1500 * time.Millisecond}},
 }
+
+// watchFor is how long a watch-mode recording runs before it is stopped.
+const watchFor = 3500 * time.Millisecond
 
 // TestRecord rewrites testdata/*.stream from the real task binary. It only
 // runs with UPDATE_GOLDEN=1, so the other tests are deterministic and need
@@ -45,6 +53,18 @@ func TestRecord(t *testing.T) {
 		cmd := exec.Command("task", "--interactive", "--output", "prefixed", "--verbose", r.task)
 		cmd.Dir = "testdata"
 		cmd.Env = os.Environ()
+		var input string
+		if len(r.touch) > 0 { // watch mode: work in a copy, so testdata stays clean
+			dir := t.TempDir()
+			data, err := os.ReadFile("testdata/Taskfile.yml")
+			if err != nil {
+				t.Fatal(err)
+			}
+			os.WriteFile(filepath.Join(dir, "Taskfile.yml"), data, 0o644)
+			input = filepath.Join(dir, "watch-input.txt")
+			os.WriteFile(input, []byte("a\n"), 0o644)
+			cmd.Dir = dir
+		}
 		f, err := pty.StartWithSize(cmd, &pty.Winsize{Rows: 24, Cols: 80})
 		if err != nil {
 			t.Fatal(err)
@@ -55,10 +75,27 @@ func TestRecord(t *testing.T) {
 				f.Write([]byte(r.keys))
 			}()
 		}
+		if len(r.touch) > 0 {
+			start := time.Now()
+			for _, at := range r.touch {
+				go func(at time.Duration) {
+					time.Sleep(at - time.Since(start))
+					os.WriteFile(input, []byte("changed\n"), 0o644)
+				}(at)
+			}
+			go func() {
+				time.Sleep(watchFor)
+				cmd.Process.Kill()
+			}()
+		}
 		var out bytes.Buffer
 		io.Copy(&out, f) // ends with EIO when task exits
 		cmd.Wait()
 		f.Close()
+		if len(r.touch) > 0 {
+			// Watch messages name the temp dir; keep recordings stable.
+			out = *bytes.NewBuffer(bytes.ReplaceAll(out.Bytes(), []byte(cmd.Dir), []byte("$DIR")))
+		}
 		golden.Assert(t, filepath.Join("testdata", r.name+".stream"), out.Bytes())
 	}
 }
@@ -280,5 +317,31 @@ func TestVerboseOnlyLines(t *testing.T) {
 	got := p.Feed([]byte("task: Task \"sops:init\" is up to date\r\ntask: Failed to run task \"x\": exit status 1\r\n"))
 	if len(got) != 2 || got[0].Kind != UpToDate || got[0].Task != "sops:init" || got[1].Kind != Log {
 		t.Errorf("got %s", fmtAll(got))
+	}
+}
+
+// Issue 23: only the exact "context canceled" stops counting as a failure.
+func TestStoppedOnlyForContextCanceled(t *testing.T) {
+	tests := []struct {
+		line string
+		want Kind
+	}{
+		{`task: "w" failed: context canceled`, Stopped},
+		{`task: "w" failed: exit status 3`, Failed},
+		{`task: "w" failed: exit status 130`, Failed}, // Ctrl+C outside watch mode
+		{`task: "w" failed: context deadline exceeded`, Failed},
+		{`task: "w" failed: task: Task "w" cancelled by user`, Failed},
+		{`task: Started watching for tasks: w`, Watching},
+	}
+	for _, tt := range tests {
+		var p Parser
+		got := p.Feed([]byte(tt.line + "\r\n"))
+		if len(got) != 1 || got[0].Kind != tt.want {
+			t.Errorf("%q: got %s, want %s", tt.line, fmtAll(got), tt.want)
+		}
+	}
+	var p Parser
+	if got := p.Feed([]byte("task: task \"w\" finished running\r\n")); len(got) != 0 {
+		t.Errorf("finished running: got %s, want it dropped", fmtAll(got))
 	}
 }

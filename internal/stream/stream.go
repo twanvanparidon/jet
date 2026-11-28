@@ -5,6 +5,8 @@
 //	task: "up" finished                   Finished
 //	task: "up" failed: exit status 3      Failed
 //	task: Task "up" is up to date         UpToDate (its status checks passed)
+//	task: "up" failed: context canceled   Stopped (watch mode restarted it)
+//	task: Started watching for tasks: up  Watching
 //	task: [up] echo hi                    Command (the command being run)
 //	task: Failed to run task "up": ...    Log (any other task: line)
 //	[up] hi                               Output of task up
@@ -40,10 +42,12 @@ const (
 	Log
 	Passthrough
 	UpToDate
+	Stopped
+	Watching
 )
 
 func (k Kind) String() string {
-	return [...]string{"started", "finished", "failed", "command", "output", "log", "passthrough", "uptodate"}[k]
+	return [...]string{"started", "finished", "failed", "command", "output", "log", "passthrough", "uptodate", "stopped", "watching"}[k]
 }
 
 // Event is one parsed piece of the stream.
@@ -155,6 +159,10 @@ var (
 	commandRe  = regexp.MustCompile(`^task: \[([^\]]+)\] (.*)$`)
 	exitRe     = regexp.MustCompile(`^exit status (\d+)$`)
 	upToDateRe = regexp.MustCompile(`^task: Task "([^"]+)" is up to date$`)
+	watchingRe = regexp.MustCompile(`^task: Started watching for tasks: (.+)$`)
+	// go-task's watch loop prints this after every run, failed or not; the
+	// window already shows the outcome.
+	runDoneRe = regexp.MustCompile(`^task: task "[^"]+" finished running$`)
 
 	// verboseOnlyRe matches every other line go-task prints only with
 	// --verbose (from its Logger.VerboseErrf and VerboseOutf calls, 3.53).
@@ -240,11 +248,23 @@ func parseLine(line []byte) (Event, bool) {
 		return Event{Kind: Finished, Task: m[1], Parents: chain}, true
 	}
 	if m := failedRe.FindStringSubmatch(rest); m != nil {
+		// A cancelled context is Go's fixed "context canceled": the run was
+		// stopped, in practice by watch mode restarting it, not failed. A
+		// command that fails reports "exit status N" (Ctrl+C gives 130).
+		if m[2] == "context canceled" {
+			return Event{Kind: Stopped, Task: m[1], Parents: chain}, true
+		}
 		ev := Event{Kind: Failed, Task: m[1], Parents: chain, Text: m[2], ExitStatus: -1}
 		if e := exitRe.FindStringSubmatch(m[2]); e != nil {
 			ev.ExitStatus, _ = strconv.Atoi(e[1])
 		}
 		return ev, true
+	}
+	if m := watchingRe.FindStringSubmatch(rest); m != nil {
+		return Event{Kind: Watching, Text: m[1]}, true
+	}
+	if runDoneRe.MatchString(rest) {
+		return Event{}, false
 	}
 	if m := upToDateRe.FindStringSubmatch(rest); m != nil {
 		return Event{Kind: UpToDate, Task: m[1], Parents: chain}, true

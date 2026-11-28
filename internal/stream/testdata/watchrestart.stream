@@ -1,0 +1,14 @@
+[32mtask: Started watching for tasks: watched
+[0m[35mtask: "watched" started
+[0m[32m[32mtask: watching new dir: .
+task: [watched] echo start; sleep 1; echo end
+[0m[0m[[33mwatched[0m] start
+[35mtask: received watch event: WRITE         "/private$DIR/watch-input.txt"
+[0m[31mtask: "watched" failed: context canceled
+[0m[35mtask: "watched" started
+[0m[32mtask: [watched] echo start; sleep 1; echo end
+[0m[[33mwatched[0m] start
+[[33mwatched[0m] end
+[35mtask: "watched" finished
+[0m[32mtask: task "watched" finished running
+[0m

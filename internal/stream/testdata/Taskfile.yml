@@ -62,3 +62,19 @@ tasks:
       - cmd: echo skipped
         if: "false"
       - echo ran
+
+  # Watch mode: a change mid-run restarts the run (context canceled); a real
+  # failure stays one. Recorded with watch-input.txt touched during the run.
+  watched:
+    watch: true
+    method: none
+    sources: [watch-input.txt]
+    cmds:
+      - echo start; sleep 1; echo end
+
+  watchfail:
+    watch: true
+    method: none
+    sources: [watch-input.txt]
+    cmds:
+      - echo going; exit 3

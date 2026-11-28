@@ -1,0 +1,11 @@
+◎ Watching watchfail for changes; Ctrl+C stops
+╭────────────────────────────────────────────────────────╮
+│ going                                                  │
+╰────────────────────────────────────────────────────────╯
+✗ watchfail failed with exit code 3 (0s)
+task: Failed to run task "watchfail": exit status 3
+╭────────────────────────────────────────────────────────╮
+│ going                                                  │
+╰────────────────────────────────────────────────────────╯
+✗ watchfail failed with exit code 3 (0s)
+task: Failed to run task "watchfail": exit status 3

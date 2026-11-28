@@ -1,0 +1,11 @@
+watching    task="" text="watchfail"
+started     task="watchfail"
+command     task="watchfail" text="echo going; exit 3"
+output      task="watchfail" text="going"
+failed      task="watchfail" text="exit status 3" exit=3
+log         task="" text="\x1b[31mtask: Failed to run task \"watchfail\": exit status 3"
+started     task="watchfail"
+command     task="watchfail" text="echo going; exit 3"
+output      task="watchfail" text="going"
+failed      task="watchfail" text="exit status 3" exit=3
+log         task="" text="\x1b[31mtask: Failed to run task \"watchfail\": exit status 3"
