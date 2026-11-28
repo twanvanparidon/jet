@@ -12,10 +12,10 @@ import (
 // `--list-all --json --nested` listing.
 var Minimum = [3]int{3, 45, 0}
 
-// WindowsMinimum is the oldest task that supports everything windows need:
-// --interactive (3.48), TASK_VERBOSE (3.50) and TASK_OUTPUT (3.52) from the
-// environment. See docs/reference/cli.md#task-versions.
-var WindowsMinimum = [3]int{3, 52, 0}
+// WindowsMinimum is the oldest task with everything windows need: the
+// --interactive flag (3.48); --output prefixed and --verbose are older.
+// See docs/reference/cli.md#task-versions.
+var WindowsMinimum = [3]int{3, 48, 0}
 
 var (
 	versionOnce sync.Once

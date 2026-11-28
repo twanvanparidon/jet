@@ -2,7 +2,7 @@
 id: 11
 title: Show a live window per task
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [runner]
 ---
@@ -31,3 +31,6 @@ Tests:
 Two behaviors worth a look, written down in [reference/output.md](../reference/output.md):
 - `deps` are top-level windows, not nested under the task that needs them; the stream has no link between them.
 - A task that finishes within one redraw never shows its output, only `✓`. Scripts that checked output in a terminal now check the `✓` line.
+
+### 2026-11-28, Claude
+Done in 698c32d, merged into `main`.

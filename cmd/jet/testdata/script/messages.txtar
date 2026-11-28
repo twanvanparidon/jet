@@ -6,7 +6,7 @@ exec jet report
 stdout '^::notice::Cluster dev is already running$'
 stdout '^::done::Cluster is ready$'
 
-[!task-windows] stop 'windows need task 3.52 or newer'
+[!task-windows] stop 'windows need task 3.48 or newer'
 
 pty jet report
 stdout '• Cluster dev is already running'

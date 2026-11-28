@@ -2,7 +2,7 @@
 id: 4
 title: Pass arguments through to `task`
 kind: feature
-status: active
+status: done
 created: 2026-11-28
 labels: [cli]
 ---
@@ -27,3 +27,6 @@ jet should replace `task` on the command line, but nothing runs a task yet.
 Also:
 - Ctrl+C reaches `task` through the process group; jet waits and exits `130`. Checked by hand in a pseudo-terminal; an automated test follows with the pseudo-terminal command in [issue 9](0009-run-task-in-a-pseudo-terminal.md).
 - Without `task` on `PATH`, jet exits `127` with an install hint, now in [reference/cli.md](../reference/cli.md); covered by a unit test.
+
+### 2026-11-28, Claude
+Done in b7d839f, merged into `main`.

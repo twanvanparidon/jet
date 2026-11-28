@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/rogpeppe/go-internal/testscript"
@@ -11,7 +12,14 @@ import (
 )
 
 // TestMain lets scripts run jet as a command without building it first.
+// It also drops TASK_ variables from the user's shell, so scripts see
+// task's defaults.
 func TestMain(m *testing.M) {
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "TASK_") {
+			os.Unsetenv(name)
+		}
+	}
 	testscript.Main(m, map[string]func(){
 		"jet": func() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) },
 	})

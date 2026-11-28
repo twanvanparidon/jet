@@ -15,8 +15,11 @@ import (
 )
 
 // InteractiveArgs are added in front of the user's arguments when task runs
-// in a pseudo-terminal, so task asks for missing required vars (ADR 0013).
-var InteractiveArgs = []string{"--interactive"}
+// in a pseudo-terminal: --interactive so task asks for missing required vars
+// (ADR 0013), --output prefixed and --verbose for the events windows need
+// (ADR 0020). They are flags, not environment variables, so the commands a
+// task runs, and task calls inside them, behave as under plain task.
+var InteractiveArgs = []string{"--interactive", "--output", "prefixed", "--verbose"}
 
 // ctrlC is the byte a terminal in raw mode sends for Ctrl+C.
 const ctrlC = 0x03

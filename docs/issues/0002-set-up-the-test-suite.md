@@ -2,7 +2,7 @@
 id: 2
 title: Set up the test suite
 kind: task
-status: active
+status: done
 created: 2026-11-28
 labels: [test]
 ---
@@ -30,3 +30,6 @@ Two changes to the plan:
 - Pseudo-terminal: `testscript`'s `ttyin` attaches a controlling terminal but leaves stdout a pipe, so jet would still see no terminal. [Issue 9](0009-run-task-in-a-pseudo-terminal.md) adds a small custom script command that runs `jet` fully inside a pseudo-terminal and captures the screen.
 
 The rules for adding tests are in the [README](../../README.md#development).
+
+### 2026-11-28, Claude
+Done in 6537043, merged into `main`.

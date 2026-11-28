@@ -37,3 +37,11 @@ tasks:
     interactive: true
     cmds:
       - printf 'progress 1\rprogress 2\n'
+
+  # A multi-line command: --verbose echoes it with only the first line
+  # prefixed.
+  multi:
+    cmds:
+      - |
+        echo first
+        echo second

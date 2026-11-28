@@ -2,7 +2,7 @@
 id: 1
 title: Set up the Go module and `jet` entry point
 kind: task
-status: active
+status: done
 created: 2026-11-28
 labels: [cli]
 ---
@@ -22,3 +22,6 @@ Pick the flag parser now: it must leave unknown flags alone so they reach `task`
 
 ### 2026-11-28, Claude
 Chose a hand-written parser over cobra or kong: jet only owns `--plain`, `--all`, `--version`, `init`, `add` and a leading `--`, so a framework would mostly be disabled. The rules are in [`Parse`](../../internal/cli/args.go) with table tests in [args_test.go](../../internal/cli/args_test.go), and written down in [reference/cli.md](../reference/cli.md). The entry point is [cmd/jet](../../cmd/jet/main.go); any mode other than `--version` exits `1` with "not implemented yet" until [issue 4](0004-pass-arguments-through-to-task.md).
+
+### 2026-11-28, Claude
+Done in 117b35f, merged into `main`.

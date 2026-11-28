@@ -18,8 +18,9 @@ Every decision about jet, one [MADR](https://adr.github.io/madr/) file each. Add
 | [0012](0012-window-per-task-from-the-output-stream.md) | Show a window per task from task's output stream | accepted | 2026-11-28 |
 | [0013](0013-run-task-in-a-pseudo-terminal.md) | Run task in a pseudo-terminal | accepted | 2026-11-28 |
 | [0014](0014-keep-go-task-as-the-runner.md) | Keep go-task as the runner | accepted | 2026-11-28 |
-| [0015](0015-nested-windows-for-shell-task-calls.md) | Nest windows for task calls from shell commands | accepted | 2026-11-28 |
+| [0015](0015-nested-windows-for-shell-task-calls.md) | Nest windows for task calls from shell commands | superseded by [0020](0020-pass-task-settings-as-flags.md) | 2026-11-28 |
 | [0016](0016-track-issues-as-markdown-in-the-repo.md) | Track issues as Markdown in the repo | accepted | 2026-11-28 |
 | [0017](0017-test-with-go-tests-and-testscript.md) | Test with Go tests and testscript, not BDD | accepted | 2026-11-28 |
 | [0018](0018-github-style-message-markers.md) | Mark messages GitHub style | accepted | 2026-11-28 |
 | [0019](0019-drop-gitnexus.md) | Drop GitNexus | accepted | 2026-11-28 |
+| [0020](0020-pass-task-settings-as-flags.md) | Pass task settings as flags, not environment | accepted | 2026-11-28 |

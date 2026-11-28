@@ -1,6 +1,5 @@
 // Package stream turns task's output into events. jet runs task with
-// TASK_OUTPUT=prefixed and TASK_VERBOSE=true (ADR 0012, ADR 0015), so every
-// line is one of:
+// --output prefixed --verbose (ADR 0012, ADR 0020), so every line is one of:
 //
 //	task: "up" started                    Started
 //	task: "up" finished                   Finished
@@ -8,8 +7,9 @@
 //	task: [up] echo hi                    Command (the command being run)
 //	task: Failed to run task "up": ...    Log (any other task: line)
 //	[up] hi                               Output of task up
-//	[up] [inner] hi                       Output of inner, called from up
-//	[up] task: "inner" started            Started of inner, called from up
+//	[up] [inner] hi                       Output of inner, when a nested task
+//	[up] task: "inner" started            run is prefixed too (the user's own
+//	                                      TASK_OUTPUT); jet no longer sets it
 //	Deploy now? [y/N]:                    Passthrough (prompts, interactive tasks)
 //
 // Lines may carry color codes; they are matched without them and kept in
@@ -62,7 +62,15 @@ type Event struct {
 type Parser struct {
 	pending  []byte // bytes of the current line not yet emitted
 	passLine bool   // the current line is passthrough; stream it raw
+	// inEcho is set after a colored command echo: --verbose prints a
+	// multi-line command with only its first line prefixed, inside one
+	// color span. Lines until the span's closing reset are the command's
+	// source, not output, and are dropped.
+	inEcho bool
 }
+
+// reset is the SGR reset that closes a colored span.
+var reset = []byte("\x1b[0m")
 
 // Feed parses more of the stream and returns the events it completes.
 func (p *Parser) Feed(data []byte) []Event {
@@ -84,7 +92,7 @@ func (p *Parser) Feed(data []byte) []Event {
 		if nl < 0 {
 			p.pending = append(p.pending, data...)
 			data = nil
-			if !holdable(strip(p.pending)) {
+			if !p.inEcho && !holdable(strip(p.pending)) {
 				events = append(events, Event{Kind: Passthrough, Text: string(p.pending)})
 				p.pending = p.pending[:0]
 				p.passLine = true
@@ -94,7 +102,7 @@ func (p *Parser) Feed(data []byte) []Event {
 		line := append(p.pending, data[:nl]...)
 		p.pending = nil
 		data = data[nl+1:]
-		if ev, ok := parseLine(line); ok {
+		if ev, ok := p.line(line); ok {
 			events = append(events, ev)
 		}
 	}
@@ -108,7 +116,7 @@ func (p *Parser) Close() []Event {
 	}
 	line := p.pending
 	p.pending = nil
-	if ev, ok := parseLine(line); ok {
+	if ev, ok := p.line(line); ok {
 		if ev.Kind == Passthrough {
 			ev.Text = strings.TrimSuffix(ev.Text, "\n")
 		}
@@ -144,6 +152,47 @@ var (
 )
 
 func strip(b []byte) string { return ansiRe.ReplaceAllString(string(b), "") }
+
+// line parses one complete line, dropping the source lines of a colored
+// multi-line command echo.
+func (p *Parser) line(line []byte) (Event, bool) {
+	if p.inEcho {
+		switch {
+		case bytes.HasPrefix(line, reset):
+			p.inEcho = false
+			line = line[len(reset):]
+		case isTaskLine(strip(line)):
+			p.inEcho = false
+		default:
+			return Event{}, false
+		}
+	}
+	ev, ok := parseLine(line)
+	if ok && ev.Kind == Command && coloredOpen(line) {
+		p.inEcho = true
+	}
+	return ev, ok
+}
+
+// isTaskLine reports whether a visible line is prefixed output or a task:
+// line, which always ends a command echo.
+func isTaskLine(visible string) bool {
+	return prefixRe.MatchString(visible) || strings.HasPrefix(visible, "task: ")
+}
+
+// coloredOpen reports whether a command echo opens a color span it does not
+// close on the same line, as colored --verbose echoes do: the closing reset
+// arrives at the start of the first line after the command.
+func coloredOpen(line []byte) bool {
+	at := bytes.Index(line, []byte("task: ["))
+	if at < 0 {
+		return false
+	}
+	before, after := line[:at], line[at:]
+	last := bytes.LastIndex(before, []byte("\x1b["))
+	colored := last >= 0 && !bytes.HasPrefix(before[last:], reset)
+	return colored && !bytes.Contains(after, reset)
+}
 
 func parseLine(line []byte) (Event, bool) {
 	raw := bytes.TrimSuffix(line, []byte("\r"))

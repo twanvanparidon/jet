@@ -1,4 +1,4 @@
 started     task="tty"
 command     task="tty" text="printf 'progress 1\\rprogress 2\\n'"
-passthrough task="" text="\x1b[0mprogress 1\rprogress 2\r\n"
+passthrough task="" text="progress 1\rprogress 2\r\n"
 finished    task="tty"

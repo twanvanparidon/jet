@@ -1,6 +1,6 @@
 # reference/output.md: a live window per task in a terminal.
 [!exec:task] skip 'task is not installed'
-[!task-windows] skip 'needs task 3.52 or newer'
+[!task-windows] skip 'needs task 3.48 or newer'
 
 # A running task shows its title, timer and last output lines, then
 # collapses to one line. The title is the desc.
@@ -13,10 +13,11 @@ stdout '✓ Do something slow \([0-9]+s\)'
 pty jet summarized
 stdout '✓ First summary line'
 
-# A task called from a shell command gets a window nested under its caller.
+# A task called from a shell command prints into its caller's window
+# (ADR 0020): no window of its own.
 pty jet outer
 stdout '✓ Outer task'
-stdout '^  ✓ Inner task'
+! stdout 'Inner task'
 
 # Parallel deps get a window each.
 pty jet both
