@@ -129,3 +129,14 @@ func copyFixture(t *testing.T) string {
 	}
 	return dst
 }
+
+// TestMain drops TASK_ variables from the user's shell, so tests that run
+// the real task see its defaults.
+func TestMain(m *testing.M) {
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "TASK_") {
+			os.Unsetenv(name)
+		}
+	}
+	os.Exit(m.Run())
+}

@@ -17,7 +17,7 @@ import (
 )
 
 // recordings are streams of the testdata Taskfile, captured from task in a
-// pseudo-terminal with the environment jet sets. keys are typed after a
+// pseudo-terminal with the flags jet passes. keys are typed after a
 // pause, for prompts.
 var recordings = []struct {
 	name, task, keys string
@@ -26,6 +26,7 @@ var recordings = []struct {
 	{"fail", "fail", ""},
 	{"prompt", "ask", "y\r"},
 	{"interactive", "tty", ""},
+	{"multiline", "multi", ""},
 }
 
 // TestRecord rewrites testdata/*.stream from the real task binary. It only
@@ -39,9 +40,9 @@ func TestRecord(t *testing.T) {
 		t.Skip("task is not installed")
 	}
 	for _, r := range recordings {
-		cmd := exec.Command("task", "--interactive", r.task)
+		cmd := exec.Command("task", "--interactive", "--output", "prefixed", "--verbose", r.task)
 		cmd.Dir = "testdata"
-		cmd.Env = append(os.Environ(), "TASK_OUTPUT=prefixed", "TASK_VERBOSE=true", "FORCE_COLOR=1")
+		cmd.Env = os.Environ()
 		f, err := pty.StartWithSize(cmd, &pty.Winsize{Rows: 24, Cols: 80})
 		if err != nil {
 			t.Fatal(err)
@@ -216,4 +217,38 @@ func format(events []Event) string {
 		b.WriteString(fmt1(ev) + "\n")
 	}
 	return b.String()
+}
+
+// Issue 17: the source lines of a colored multi-line command echo are not
+// output.
+func TestColoredMultilineEchoIsDropped(t *testing.T) {
+	var p Parser
+	got := p.Feed([]byte("\x1b[0m\x1b[32mtask: [up] STATUS=$(task verify)\r\n" +
+		"echo \"branch: WRONG\"\r\n" +
+		"\r\n" +
+		"\x1b[0m[up] status=ok\r\n"))
+	want := "[command     task=\"up\" text=\"STATUS=$(task verify)\"; output      task=\"up\" text=\"status=ok\"]"
+	if fmtAll(got) != want {
+		t.Errorf("got  %s\nwant %s", fmtAll(got), want)
+	}
+}
+
+// A single-line colored echo followed by an interactive task's raw output:
+// the reset on the next line ends the echo, so the output still shows.
+func TestEchoEndsAtReset(t *testing.T) {
+	var p Parser
+	got := p.Feed([]byte("\x1b[32mtask: [tty] htop\r\n\x1b[0mscreen line\r\n"))
+	if len(got) != 2 || got[1].Kind != Passthrough || got[1].Text != "screen line\r\n" {
+		t.Errorf("got %s", fmtAll(got))
+	}
+}
+
+// Without colors there is no span to follow: continuation lines pass
+// through rather than risk hiding an interactive task's output.
+func TestUncoloredEchoContinuationPassesThrough(t *testing.T) {
+	var p Parser
+	got := p.Feed([]byte("task: [up] echo one\r\necho two\r\n"))
+	if len(got) != 2 || got[1].Kind != Passthrough {
+		t.Errorf("got %s", fmtAll(got))
+	}
 }

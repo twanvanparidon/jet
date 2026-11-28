@@ -15,8 +15,5 @@ While drawing windows:
 | Variable | Value |
 | --- | --- |
 | `JET` | `1`, so commands can tell they run under jet. |
-| `TASK_OUTPUT` | `prefixed`, so every task, nested ones too, tags its lines. |
-| `TASK_VERBOSE` | `true`, so every task reports start, finish and failure. |
-| `FORCE_COLOR`, `CLICOLOR_FORCE` | `1`, for tools that keep colors when writing to a pipe. |
 
-These are set on the `task` process and inherited by everything it runs. In plain mode jet sets none of them.
+That is all: go-task's own settings go to the top-level `task` as flags (`--interactive --output prefixed --verbose`), not as environment variables, so commands see what they see under plain `task` ([ADR 0020](../adr/0020-pass-task-settings-as-flags.md)). Your own `TASK_` variables are passed on unchanged. In plain mode jet sets nothing.

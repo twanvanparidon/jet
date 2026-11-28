@@ -1,7 +1,7 @@
 # ADR 0013: in a terminal, task runs in a pseudo-terminal, so prompts,
 # required vars and interactive commands work.
 [!exec:task] skip 'task is not installed'
-[!task-windows] skip 'needs task 3.52 or newer'
+[!task-windows] skip 'needs task 3.48 or newer'
 
 # Control: without a terminal, go-task refuses the prompt.
 ! exec jet deploy

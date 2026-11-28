@@ -1,0 +1,8 @@
+[35mtask: "multi" started
+[0m[32mtask: [multi] echo first
+echo second
+
+[0m[[33mmulti[0m] first
+[[33mmulti[0m] second
+[35mtask: "multi" finished
+[0m

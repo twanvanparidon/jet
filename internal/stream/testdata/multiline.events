@@ -1,0 +1,5 @@
+started     task="multi"
+command     task="multi" text="echo first"
+output      task="multi" text="first"
+output      task="multi" text="second"
+finished    task="multi"

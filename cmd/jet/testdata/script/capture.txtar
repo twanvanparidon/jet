@@ -1,0 +1,34 @@
+# Issue 17: commands under jet behave as under plain task. Capturing a
+# nested task's output gives the plain output, not a prefixed one.
+[!exec:task] skip 'task is not installed'
+
+exec task up
+stdout 'branch: in sync'
+
+[!task-windows] stop 'windows need task 3.48 or newer'
+! pty jet up-or-fail
+! stdout 'branch: WRONG'
+stdout 'status=\[OK:IN_SYNC\]'
+
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  verify:
+    cmds:
+      - echo OK:IN_SYNC
+  up:
+    cmds:
+      - |
+        STATUS=$(task verify --silent 2>/dev/null)
+        [ "$STATUS" = "OK:IN_SYNC" ] && echo "branch: in sync" || echo "branch: WRONG"
+  # Fails on purpose so its output stays on screen in a window.
+  up-or-fail:
+    cmds:
+      - |
+        STATUS=$(task verify --silent 2>/dev/null)
+        echo "status=[$STATUS]"
+        [ "$STATUS" = "OK:IN_SYNC" ] && echo "branch: in sync" || echo "branch: WRONG"
+        exit 1

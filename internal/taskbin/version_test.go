@@ -21,7 +21,7 @@ func TestParseVersion(t *testing.T) {
 }
 
 func TestLess(t *testing.T) {
-	if !less([3]int{3, 51, 9}, WindowsMinimum) || less([3]int{3, 52, 0}, WindowsMinimum) || less([3]int{4, 0, 0}, WindowsMinimum) {
+	if !less([3]int{3, 47, 9}, WindowsMinimum) || less([3]int{3, 48, 0}, WindowsMinimum) || less([3]int{4, 0, 0}, WindowsMinimum) {
 		t.Error("version comparison is wrong")
 	}
 }

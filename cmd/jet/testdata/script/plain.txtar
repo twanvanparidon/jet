@@ -27,9 +27,10 @@ pty -env JET_PLAIN jet envs
 stdout 'output=unset verbose=unset force=unset clicolor=unset jet=unset'
 env JET_PLAIN=
 
-# Control: window mode sets them (shown through a failing task's output box).
+# Control: window mode sets only JET; go-task's settings are flags (ADR 0020).
+# Shown through a failing task's output box.
 [task-windows] ! pty jet envs-fail
-[task-windows] stdout 'output=prefixed verbose=true force=1 clicolor=1 jet=1'
+[task-windows] stdout 'output=unset verbose=unset force=unset clicolor=unset jet=1'
 
 -- Taskfile.yml --
 version: '3'

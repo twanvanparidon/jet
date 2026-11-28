@@ -32,7 +32,7 @@ jet takes out only its own flags and commands; everything else goes to `task` in
 
 ## Terminal
 
-- When stdin and stdout are terminals, jet runs `task --interactive <args>` in a pseudo-terminal ([ADR 0013](../adr/0013-run-task-in-a-pseudo-terminal.md)), so `prompt:` confirmations, missing `requires` vars and `interactive: true` commands work.
+- When stdin and stdout are terminals, jet runs `task --interactive --output prefixed --verbose <args>` in a pseudo-terminal ([ADR 0013](../adr/0013-run-task-in-a-pseudo-terminal.md)), so `prompt:` confirmations, missing `requires` vars and `interactive: true` commands work.
 - jet's terminal is in raw mode while task runs: every key, Ctrl+C included, goes to task, and size changes follow.
 - Without a terminal, or with `--plain`, jet runs `task <args>` directly.
 
@@ -54,11 +54,11 @@ jet is tested with go-task 3.45 and newer; `task test:versions` runs the suite a
 
 | Version | What works |
 | --- | --- |
-| 3.52 and newer | everything |
-| 3.45 to 3.51 | everything except windows: in a terminal jet runs in plain mode, so task's own prompts still work |
+| 3.48 and newer | everything |
+| 3.45 to 3.47 | everything except windows: in a terminal jet runs in plain mode, so task's own prompts still work |
 | older than 3.45 | running tasks by name; the picker stops with a message, since these versions have no `--nested` listing |
 
-Why 3.52 for windows: `--interactive` arrived in 3.48, `TASK_VERBOSE` from the environment in 3.50, and `TASK_OUTPUT` from the environment in 3.52. The `task: "x" failed` line arrived in 3.53; with 3.52 jet reads the exit code from task's `Failed to run task` line instead.
+Why 3.48 for windows: `--interactive` arrived in 3.48; `--output prefixed` and `--verbose` are older ([ADR 0020](../adr/0020-pass-task-settings-as-flags.md)). The `task: "x" failed` line arrived in 3.53; before that, jet reads the exit code from task's `Failed to run task` line.
 
 ## Exit codes
 

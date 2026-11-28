@@ -3,15 +3,10 @@ package stream
 import "strings"
 
 // envVars are what jet sets on the task process while it draws windows;
-// see docs/reference/environment.md. Nested task calls inherit them, which
-// is what gives them their own events (ADR 0015).
-var envVars = []string{
-	"TASK_OUTPUT=prefixed",
-	"TASK_VERBOSE=true",
-	"FORCE_COLOR=1",
-	"CLICOLOR_FORCE=1",
-	"JET=1",
-}
+// see docs/reference/environment.md. Only JET: go-task's own settings go in
+// as flags (ADR 0020), because every command inherits the environment and
+// a captured `$(task x)` would otherwise come back prefixed.
+var envVars = []string{"JET=1"}
 
 // Env returns base with jet's window-mode variables set, replacing any
 // values the user had for them.

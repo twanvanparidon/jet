@@ -133,3 +133,14 @@ func TestTaskAcceptsTheResult(t *testing.T) {
 		t.Errorf("k3d:where ran in %q, want the project root %q (%v)", strings.TrimSpace(string(out)), real, err)
 	}
 }
+
+// TestMain drops TASK_ variables from the user's shell, so tests that run
+// the real task see its defaults.
+func TestMain(m *testing.M) {
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "TASK_") {
+			os.Unsetenv(name)
+		}
+	}
+	os.Exit(m.Run())
+}

@@ -123,7 +123,12 @@ func TestFinalScreen(t *testing.T) {
 
 func TestSuccessCollapsesToOneLine(t *testing.T) {
 	got := render(t, "parallel", 0, Options{Titles: map[string]string{"up": "Bring everything up"}})
-	for _, want := range []string{"✓ Bring everything up (0s)", "  ✓ inner (0s)", "✓ a (0s)", "✓ b (0s)"} {
+	// inner is called from a shell command: it prints into up's window and
+	// gets none of its own (ADR 0020).
+	if strings.Contains(got, "inner") {
+		t.Errorf("nested call got a window:\n%s", got)
+	}
+	for _, want := range []string{"✓ Bring everything up (0s)", "✓ a (0s)", "✓ b (0s)"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("screen lacks %q:\n%s", want, got)
 		}

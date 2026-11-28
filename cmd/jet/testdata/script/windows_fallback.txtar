@@ -1,4 +1,4 @@
-# reference/cli.md#task-versions: with task older than 3.52, jet runs in
+# reference/cli.md#task-versions: with task older than 3.48, jet runs in
 # plain mode in a terminal instead of drawing windows. Runs only in the
 # version matrix (task test:versions).
 [!exec:task] skip 'task is not installed'
