@@ -15,9 +15,10 @@ import (
 
 const fixture = "testdata/fixture"
 
-// TestListingJSON records task's raw JSON for the fixture. The parse test
-// below reads it, so parsing is tested without task installed. Absolute
-// paths are replaced, so the file is the same on every machine.
+// TestListingJSON checks the installed task's listing for the fixture
+// against the parsed golden, so any task version that lists the same tasks
+// passes. With UPDATE_GOLDEN=1 it also records the raw JSON that TestParse
+// reads, with absolute paths replaced so the file is the same everywhere.
 func TestListingJSON(t *testing.T) {
 	if _, err := exec.LookPath("task"); err != nil {
 		t.Skip("task is not installed")
@@ -26,9 +27,15 @@ func TestListingJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	abs, _ := filepath.Abs(fixture)
-	out = bytes.ReplaceAll(out, []byte(abs), []byte("$FIXTURE"))
-	golden.Assert(t, "testdata/listing.json", out)
+	if golden.Update() {
+		abs, _ := filepath.Abs(fixture)
+		golden.Assert(t, "testdata/listing.json", bytes.ReplaceAll(out, []byte(abs), []byte("$FIXTURE")))
+	}
+	l, err := Parse(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden.Assert(t, "testdata/listing.golden", []byte(format(l)))
 }
 
 // reference: categories are the first name segment (ADR 0010).
@@ -68,7 +75,9 @@ func TestLoadWithoutTaskfile(t *testing.T) {
 	if !errors.As(err, &e) {
 		t.Fatalf("err = %v, want *Error", err)
 	}
-	if e.ExitCode == 0 || !strings.Contains(string(e.Stderr), "Taskfile") {
+	// The message differs per task version ("No Taskfile found", "file
+	// does not exist"); jet shows it as is.
+	if e.ExitCode == 0 || strings.TrimSpace(string(e.Stderr)) == "" {
 		t.Errorf("got code %d, stderr %q", e.ExitCode, e.Stderr)
 	}
 }

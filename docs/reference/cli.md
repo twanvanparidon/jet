@@ -48,6 +48,18 @@ jet takes out only its own flags and commands; everything else goes to `task` in
 - The menu draws on stderr, so stdout carries only task output.
 - It needs a terminal on stdin and stderr; otherwise jet runs `task` without arguments.
 
+## Task versions
+
+jet is tested with go-task 3.45 and newer; `task test:versions` runs the suite against each version in the range.
+
+| Version | What works |
+| --- | --- |
+| 3.52 and newer | everything |
+| 3.45 to 3.51 | everything except windows: in a terminal jet runs in plain mode, so task's own prompts still work |
+| older than 3.45 | running tasks by name; the picker stops with a message, since these versions have no `--nested` listing |
+
+Why 3.52 for windows: `--interactive` arrived in 3.48, `TASK_VERBOSE` from the environment in 3.50, and `TASK_OUTPUT` from the environment in 3.52. The `task: "x" failed` line arrived in 3.53; with 3.52 jet reads the exit code from task's `Failed to run task` line instead.
+
 ## Exit codes
 
 | Code | Meaning |

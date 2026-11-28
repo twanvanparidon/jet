@@ -63,6 +63,11 @@ func pick(inv cli.Invocation, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "jet:", err)
 		return 1
 	}
+	if !taskbin.AtLeast(taskbin.Minimum) {
+		v, _ := taskbin.Installed()
+		fmt.Fprintf(stderr, "jet: the picker needs task %s or newer; this is %s. Run a task by name, or update task.\n", taskbin.Format(taskbin.Minimum), taskbin.Format(v))
+		return 1
+	}
 	listing, err := tasks.Load(taskbin.Name, "")
 	if err != nil {
 		var te *tasks.Error
@@ -88,7 +93,7 @@ func pick(inv cli.Invocation, stdout, stderr io.Writer) int {
 // pseudo-terminal so its prompts and interactive commands work while jet
 // reads its output (ADR 0013); otherwise, or with --plain, it runs as is.
 func runTask(inv cli.Invocation, args []string, stdout, stderr io.Writer) int {
-	if inv.Plain || !taskbin.IsTerminal(os.Stdin) || !taskbin.IsTerminal(os.Stdout) {
+	if inv.Plain || !taskbin.IsTerminal(os.Stdin) || !taskbin.IsTerminal(os.Stdout) || !taskbin.SupportsWindows() {
 		return taskbin.Run(args, os.Stdin, stdout, stderr)
 	}
 	r := window.New(stdout, window.Options{
