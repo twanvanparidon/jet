@@ -1,23 +1,26 @@
 # Output reference
 
-## Message prefixes
+## Messages
 
-A line from a task's output that starts with one of these is styled and kept on screen:
+A line from a task's output that starts with one of these markers is styled and kept on screen ([ADR 0018](../adr/0018-github-style-message-markers.md)):
 
-| Prefix | Style |
+| Marker | Style |
 | --- | --- |
-| `info: ` | info log line |
-| `warn: ` | warning, yellow |
-| `error: ` | error, red |
-| `done: ` | bordered box, bold |
+| `::notice::` | info line, `•` |
+| `::warning::` | warning, yellow `!` |
+| `::error::` | error, red `✗` |
+| `::done::` | bordered box, bold |
 
 ```yaml
 cmds:
-  - echo "info: Cluster {{.CLUSTER_NAME}} is already running"
-  - echo "done: Cluster is ready"
+  - echo ::notice::Cluster {{.CLUSTER_NAME}} is already running
+  - echo ::done::Cluster is ready
 ```
 
-Under plain `task` the lines print as written.
+- No YAML quoting needed: `::` is followed by a letter, not a space.
+- Parameters after the name are ignored, as in GitHub Actions: `::notice title=Flux::In sync`.
+- A message is lifted out of its window and stays on screen after the window collapses.
+- Under plain `task` the lines print as written; in GitHub Actions the first three become annotations.
 
 ## Window states
 
