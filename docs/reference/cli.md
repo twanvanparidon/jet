@@ -7,8 +7,8 @@
 | `jet` | Open the picker; without a terminal, run `task`'s default task instead. |
 | `jet <task>... [flags] [VAR=value]...` | Run tasks; same arguments as `task`. |
 | `jet -- <task>` | Run a task whose name clashes with a jet command. |
-| `jet init` | Write a minimal root `Taskfile.yml`. |
-| `jet add <category>` | Write `.taskfiles/<category>.yml` and include it in the root. |
+| `jet init` | Write a minimal root `Taskfile.yml`: an empty `includes` block and a `default` task, without a `desc`, that runs `task --list`. |
+| `jet add <category>` | Write `.taskfiles/<category>.yml` and add it to the root `includes` with `dir: .`. Names use letters, digits, `-` and `_`. |
 
 ## Flags
 
@@ -55,4 +55,5 @@ jet takes out only its own flags and commands; everything else goes to `task` in
 | `0` | Success, or the picker was cancelled. |
 | `130` | Interrupted with Ctrl+C. |
 | `127` | `task` is not on `PATH`; jet prints an install hint. |
+| `2` | Wrong arguments to `jet init` or `jet add`. |
 | other | Passed through from `task`. |
