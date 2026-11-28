@@ -1,0 +1,41 @@
+version: '3'
+
+silent: true
+
+vars:
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo dev
+
+tasks:
+  build:
+    desc: Build the jet binary into the repo root.
+    sources:
+      - go.mod
+      - go.sum
+      - '**/*.go'
+    generates:
+      - jet
+    cmds:
+      - go build -ldflags "-X main.version={{.VERSION}}" -o jet ./cmd/jet
+
+  test:
+    desc: Run unit tests and end-to-end scripts.
+    cmds:
+      - go test ./... {{.CLI_ARGS}}
+
+  lint:
+    desc: Check formatting and run go vet.
+    cmds:
+      - |
+        unformatted=$(gofmt -l .)
+        if [ -n "$unformatted" ]; then
+          echo "Not gofmt formatted:"
+          echo "$unformatted"
+          exit 1
+        fi
+      - go vet ./...
+
+  index:
+    desc: Rebuild the GitNexus index for this repo, with embeddings.
+    cmds:
+      - npx -y gitnexus@1.6.12 analyze --index-only --embeddings
