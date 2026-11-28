@@ -1,0 +1,168 @@
+package window
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/twanvanparidon/jet/internal/golden"
+)
+
+// screen is a minimal terminal: enough of cursor-up, clear-to-end, carriage
+// return and newline to show what the renderer leaves on screen.
+type screen struct {
+	rows []string
+	row  int
+	col  int
+}
+
+var escRe = regexp.MustCompile(`^\x1b\[([0-9;?<>=$]*)([ -/]*[@-~])`)
+
+func (s *screen) Write(p []byte) (int, error) {
+	text := string(p)
+	for len(text) > 0 {
+		if m := escRe.FindStringSubmatch(text); m != nil {
+			switch m[2] {
+			case "A":
+				n, _ := strconv.Atoi(m[1])
+				s.row = max(s.row-max(n, 1), 0)
+			case "J":
+				if s.row < len(s.rows) {
+					s.rows = append(s.rows[:s.row], cut(s.rows[s.row], s.col))
+				}
+			}
+			text = text[len(m[0]):]
+			continue
+		}
+		r, size := []rune(text)[0], len(string([]rune(text)[0]))
+		text = text[size:]
+		switch r {
+		case '\r':
+			s.col = 0
+		case '\n':
+			s.row++
+		default:
+			for len(s.rows) <= s.row {
+				s.rows = append(s.rows, "")
+			}
+			line := []rune(s.rows[s.row])
+			for len(line) < s.col {
+				line = append(line, ' ')
+			}
+			if s.col < len(line) {
+				line[s.col] = r
+			} else {
+				line = append(line, r)
+			}
+			s.rows[s.row] = string(line)
+			s.col++
+		}
+	}
+	return len(p), nil
+}
+
+func cut(line string, col int) string {
+	r := []rune(line)
+	if col < len(r) {
+		return string(r[:col])
+	}
+	return line
+}
+
+func (s *screen) String() string {
+	var out []string
+	for _, l := range s.rows {
+		out = append(out, strings.TrimRight(l, " "))
+	}
+	return strings.TrimRight(strings.Join(out, "\n"), "\n") + "\n"
+}
+
+func render(t *testing.T, name string, code int, opts Options) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "stream", "testdata", name+".stream"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s screen
+	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	opts.Now = func() time.Time { return start }
+	opts.Width = func() int { return 60 }
+	r := New(&s, opts)
+	for len(data) > 0 { // arrive in pieces, as from a terminal
+		n := min(13, len(data))
+		r.Write(data[:n])
+		data = data[n:]
+	}
+	r.Finish(code)
+	return s.String()
+}
+
+// reference/output.md: what each recorded run leaves on screen.
+func TestFinalScreen(t *testing.T) {
+	titles := map[string]string{"up": "Bring everything up", "inner": "Inner step"}
+	tests := []struct {
+		name string
+		code int
+	}{
+		{"parallel", 0},
+		{"fail", 201},
+		{"prompt", 0},
+		{"interactive", 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := render(t, tt.name, tt.code, Options{Titles: titles})
+			golden.Assert(t, filepath.Join("testdata", tt.name+".screen"), []byte(got))
+		})
+	}
+}
+
+func TestSuccessCollapsesToOneLine(t *testing.T) {
+	got := render(t, "parallel", 0, Options{Titles: map[string]string{"up": "Bring everything up"}})
+	for _, want := range []string{"✓ Bring everything up (0s)", "  ✓ inner (0s)", "✓ a (0s)", "✓ b (0s)"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("screen lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "│") {
+		t.Errorf("output lines stayed after success:\n%s", got)
+	}
+}
+
+func TestFailureKeepsOutput(t *testing.T) {
+	got := render(t, "fail", 201, Options{})
+	if !strings.Contains(got, "before") || !strings.Contains(got, "✗ fail failed with exit code 3 (0s)") {
+		t.Errorf("screen:\n%s", got)
+	}
+}
+
+func TestCancelledOnInterrupt(t *testing.T) {
+	var s screen
+	r := New(&s, Options{})
+	r.Write([]byte("task: \"sleep\" started\r\n[sleep] zzz\r\n"))
+	r.Finish(130)
+	if got := s.String(); !strings.Contains(got, "⊘ sleep cancelled after 0s") {
+		t.Errorf("screen:\n%s", got)
+	}
+}
+
+func TestPromptPassesThrough(t *testing.T) {
+	got := render(t, "prompt", 0, Options{})
+	if !strings.Contains(got, "Go? [y/N]: y") || !strings.Contains(got, "✓ ask (0s)") {
+		t.Errorf("screen:\n%s", got)
+	}
+}
+
+func TestLiveWindowShowsLastLines(t *testing.T) {
+	var s screen
+	r := New(&s, Options{Lines: 2, Width: func() int { return 40 }})
+	r.Write([]byte("task: \"build\" started\r\n[build] one\r\n[build] two\r\n[build] three\r\n"))
+	got := s.String()
+	if strings.Contains(got, "one") || !strings.Contains(got, "│ two") || !strings.Contains(got, "│ three") {
+		t.Errorf("live area:\n%s", got)
+	}
+}

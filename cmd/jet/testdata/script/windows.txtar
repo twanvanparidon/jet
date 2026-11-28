@@ -1,0 +1,66 @@
+# reference/output.md: a live window per task in a terminal.
+[!exec:task] skip 'task is not installed'
+
+# A running task shows its title, timer and last output lines, then
+# collapses to one line. The title is the desc.
+pty jet slow
+stdout '⠋ Do something slow \(0s\)'
+stdout '│ step 1'
+stdout '✓ Do something slow \([0-9]+s\)'
+
+# Without a desc, the first line of the summary is the title.
+pty jet summarized
+stdout '✓ First summary line'
+
+# A task called from a shell command gets a window nested under its caller.
+pty jet outer
+stdout '✓ Outer task'
+stdout '^  ✓ Inner task'
+
+# Parallel deps get a window each.
+pty jet both
+stdout '✓ left'
+stdout '✓ right'
+
+# A failure keeps the full output in a box and shows the exit code.
+! pty jet broken
+stdout '│ about to fail'
+stdout '✗ Break on purpose failed with exit code 4'
+stdout '\[exit 201\]'
+
+-- Taskfile.yml --
+version: '3'
+
+silent: true
+
+tasks:
+  slow:
+    desc: Do something slow
+    cmds:
+      - echo "step 1"; sleep 1; echo "step 2"
+  summarized:
+    summary: |
+      First summary line
+      Second line
+    cmds:
+      - echo hi
+  outer:
+    desc: Outer task
+    cmds:
+      - task inner
+  inner:
+    desc: Inner task
+    cmds:
+      - echo inside
+  both:
+    deps: [left, right]
+  left:
+    cmds:
+      - sleep 0.2
+  right:
+    cmds:
+      - sleep 0.1
+  broken:
+    desc: Break on purpose
+    cmds:
+      - echo "about to fail"; exit 4

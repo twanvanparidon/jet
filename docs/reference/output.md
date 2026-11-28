@@ -30,6 +30,11 @@ Under plain `task` the lines print as written.
 
 There is one window per task. The title is the task's `desc`, else the first line of its `summary`, else its name. Parallel `deps` stack their windows. `task` calls inside shell commands nest their windows under the calling task.
 
+- A finished top-level window is printed for good, with its nested windows indented below it; running windows redraw in place below.
+- Output that finishes within one redraw never shows: a fast task goes straight to `✓`.
+- `deps` show as their own top-level windows, before the task that needs them: the stream does not say which task asked for a dep.
+- go-task's own errors (`task: Failed to run task ...`) print below the windows as they are.
+
 ## Plain mode
 
 Used when stdout is not a TTY, or `--plain` or `JET_PLAIN=1` is set. jet runs `task` with output untouched, as CI and AI agents see it.

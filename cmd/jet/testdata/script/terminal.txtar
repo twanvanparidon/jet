@@ -9,19 +9,21 @@ stderr 'environment is not a terminal'
 # A prompt: confirmation is answered and respected.
 pty -keys yes.keys jet deploy
 stdout 'Deploy now\?'
-stdout 'deployed'
+stdout '✓ deploy'
 stdout '\[exit 0\]'
 
 # Answering no cancels the task: go-task exits 201.
 ! pty -keys no.keys jet deploy
-! stdout 'deployed'
+! stdout '✓ deploy'
 stdout 'cancelled by user'
 
-# A missing required var is asked for (task --interactive).
+# A missing required var is asked for (task --interactive); greet only
+# succeeds when NAME is world.
 pty -keys name.keys jet greet
-stdout 'hello world'
+stdout '✓ greet'
 
-# An interactive command gets a terminal on stdout.
+# An interactive command gets a terminal on stdout, and its output passes
+# through without a window.
 pty jet tty
 stdout 'stdout is a terminal'
 
@@ -58,7 +60,7 @@ tasks:
     requires:
       vars: [NAME]
     cmds:
-      - echo hello {{.NAME}}
+      - test "{{.NAME}}" = world
   tty:
     interactive: true
     cmds:
