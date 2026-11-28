@@ -14,7 +14,7 @@ jet wraps the `task` binary. Plain `task` keeps working on the same Taskfiles wi
 
 - Needs only `task`; gum is gone.
 - Replaces the `default` picker task and `run.sh` wrappers with built-in UI.
-- Styles plain `echo "info: ..."` lines from tasks.
+- Styles `echo ::notice::...` message lines from tasks.
 - Asks for missing required vars through go-task's own `--interactive`.
 - Shows tasks that have a `desc`, stepped by category once there are many.
 - Scaffolds Taskfiles with `jet init` and `jet add <category>`.
