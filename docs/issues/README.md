@@ -37,7 +37,7 @@ Use the sections of the kind:
 
 ## Links
 
-Link what an issue is about with relative Markdown links: code files, ADRs, components and other issues. GitNexus turns each link into an edge, so the issue shows up as context for that file. Names in backticks alone are not linked.
+Link what an issue is about with relative Markdown links: code files, ADRs, components and other issues. Readers and agents follow the links from an issue to what it is about, and from a file back to its issues with a search for its path. Names in backticks alone lead nowhere.
 
 ```markdown
 [`Pick`](../../internal/picker/picker.go) returns `ErrCancelled`; see [ADR 0010](../adr/0010-step-the-picker-by-category.md) and [issue 0002](0002-picker-steps.md).

@@ -33,7 +33,6 @@ task build                       # build ./jet, versioned from git describe
 task test                        # unit tests and end-to-end scripts
 task test:versions               # the tests against every supported task version
 task lint                        # gofmt check and go vet
-task index                       # rebuild the GitNexus index
 UPDATE_GOLDEN=1 task test        # rewrite golden files after an intended change
 ```
 
