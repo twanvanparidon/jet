@@ -18,6 +18,17 @@ All `task` flags pass to `task` unchanged (`--watch`, `--dry`, `--force`, `--yes
 | --- | --- |
 | `--plain` | Disable the output window and styling. |
 | `--all` | Show tasks without a `desc` in the picker. |
+| `--version` | Print jet's version. |
+
+## Parsing
+
+jet takes out only its own flags and commands; everything else goes to `task` in the original order.
+
+- jet's flags count anywhere before the first `--`.
+- `init` and `add` are jet commands only as the first argument after jet's flags: `jet build init` runs the tasks `build` and `init`.
+- A leading `--` only marks the rest as task arguments: `jet -- init` runs a task named `init`.
+- Any other `--` and everything after it go to `task` unchanged, as its `CLI_ARGS`: `jet build -- --plain` passes `--plain` to the `build` task.
+- Without arguments left for `task`, jet opens the picker: `jet --all`.
 
 ## Exit codes
 
