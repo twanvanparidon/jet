@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"runtime/debug"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/twanvanparidon/jet/internal/cli"
 	"github.com/twanvanparidon/jet/internal/config"
 	"github.com/twanvanparidon/jet/internal/picker"
+	"github.com/twanvanparidon/jet/internal/scaffold"
 	"github.com/twanvanparidon/jet/internal/stream"
 	"github.com/twanvanparidon/jet/internal/taskbin"
 	"github.com/twanvanparidon/jet/internal/tasks"
@@ -42,10 +44,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runTask(inv, inv.Args, stdout, stderr)
 	case cli.ModePicker:
 		return pick(inv, stdout, stderr)
-	default:
-		fmt.Fprintln(stderr, "jet: not implemented yet")
-		return 1
+	case cli.ModeInit:
+		return initRoot(inv.Args, stdout, stderr)
+	case cli.ModeAdd:
+		return addCategory(inv.Args, stdout, stderr)
 	}
+	return 1
 }
 
 // pick opens the picker and runs the chosen task. Without a terminal there
@@ -131,6 +135,36 @@ func windowLines() int {
 		return 10
 	}
 	return n
+}
+
+// initRoot runs `jet init`; see docs/components/scaffold.md.
+func initRoot(args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 {
+		fmt.Fprintln(stderr, "usage: jet init")
+		return 2
+	}
+	path, err := scaffold.Init(".")
+	if err != nil {
+		fmt.Fprintln(stderr, "jet init:", err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "Created %s\n", filepath.Base(path))
+	return 0
+}
+
+// addCategory runs `jet add <category>`.
+func addCategory(args []string, stdout, stderr io.Writer) int {
+	if len(args) != 1 {
+		fmt.Fprintln(stderr, "usage: jet add <category>")
+		return 2
+	}
+	file, root, err := scaffold.Add(".", args[0])
+	if err != nil {
+		fmt.Fprintln(stderr, "jet add:", err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "Created %s and included it in %s as %s\n", file, filepath.Base(root), args[0])
+	return 0
 }
 
 // loadConfig reads the user config; see docs/reference/config.md.

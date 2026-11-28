@@ -1,0 +1,54 @@
+# reference/cli.md: jet init and jet add.
+[!exec:task] skip 'task is not installed'
+
+exec jet init
+stdout '^Created Taskfile.yml$'
+cmp Taskfile.yml want/init.yml
+
+# Neither command overwrites.
+! exec jet init
+stderr 'Taskfile.yml already exists'
+
+exec jet add k3d
+stdout 'Created .taskfiles/k3d.yml and included it in Taskfile.yml as k3d'
+exec jet add flux
+cmp Taskfile.yml want/added.yml
+! exec jet add k3d
+stderr 'already exists'
+
+# The result works with task straight away; the default task lists tasks.
+exec task --list-all
+stdout 'default'
+
+# Usage errors.
+! exec jet add
+stderr 'usage: jet add <category>'
+! exec jet add k3d:up
+stderr 'letters, digits'
+
+-- want/init.yml --
+version: '3'
+
+includes: {}
+
+tasks:
+  # Runs for plain `task`; lists what there is. No desc, so the jet picker skips it.
+  default:
+    cmds:
+      - task --list
+-- want/added.yml --
+version: '3'
+
+includes:
+  k3d:
+    taskfile: ./.taskfiles/k3d.yml
+    dir: .
+  flux:
+    taskfile: ./.taskfiles/flux.yml
+    dir: .
+
+tasks:
+  # Runs for plain `task`; lists what there is. No desc, so the jet picker skips it.
+  default:
+    cmds:
+      - task --list
